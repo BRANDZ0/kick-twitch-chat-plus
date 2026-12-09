@@ -6,7 +6,7 @@
 
 **Read, send and reply across Kick and Twitch without leaving your current stream.**
 
-![Version](https://img.shields.io/badge/version-1.3.3-9147ff)
+![Version](https://img.shields.io/badge/version-1.4.1-9147ff)
 ![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-53fc18)
 ![Status](https://img.shields.io/badge/status-private%20prototype-64748b)
 
@@ -42,6 +42,10 @@ Keep the native Kick or Twitch video player while using a shared chat pane. The 
 <img src="docs/settings-popup.png" alt="Original extension settings popup" width="300">
 
 *Upstream settings screenshot. The additional Accounts button opens the new account settings.*
+
+## Version 1.4.1: account and scroll improvements
+
+The Twitch panel now uses an independent bounded viewport and bottom-aligned live chat. Direct Twitch authorization uses the official Twitch OAuth flow; no local companion is needed for Twitch after registering the publisher app. Until the publisher sets its public client ID in `src/direct-auth.js`, developers can set a public client ID in Accounts > Developer setup. Register the exact redirect shown there. Kick still needs the optional companion until a secure hosted authorization exchange is configured. Existing website login may speed up consent but does not itself grant extension access. The older local setup below applies to Kick; its Twitch configuration is legacy.
 
 ## Getting started (Windows)
 

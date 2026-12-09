@@ -23,9 +23,9 @@
      let direct={account:null,configured:false,redirect:''};try{direct=await KTWDirect.status();}catch{}
      let result={bridgeState:'unpaired',accounts:{}};
      if(ktw2Key){try{result={...await bridge('status',ktw2Key),bridgeState:'ready'};}catch(e){result.bridgeState=e.status===403?'invalid':'offline';}}
-     return {...result,directTwitch:direct,accounts:{...result.accounts,...(direct.account?{twitch:direct.account}:{})}};
+     return {...result,directTwitch:direct,accounts:{kick:result.accounts?.kick||null,twitch:direct.account||null}};
    }
-   if(stream&&m.platform==='twitch'&&['send','emotes'].includes(action)){const direct=await KTWDirect.route(action,m);if(direct)return direct;}
+   if(stream&&m.platform==='twitch'&&['send','emotes'].includes(action)){const direct=await KTWDirect.route(action,m);if(direct)return direct;throw Error('Connect Twitch in Accounts first.');}
    if(!ktw2Key)throw Error('Pair the local companion in Accounts first.');
    return await bridge(action,ktw2Key,m);
   })().then(reply,e=>reply({error:e.message||'Companion unavailable'}));return true;
