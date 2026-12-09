@@ -2,7 +2,7 @@
 (() => {
  const scopes=['user:write:chat','user:read:emotes'], sessionKey='ktwTwitchSession', clientKey='ktwTwitchClientId';
  // Set once with the publisher's public client ID after registering the application.
- const RELEASE_CLIENT_ID='';
+ const RELEASE_CLIENT_ID='a7bx2mc8xr72bpec890gxx0z3u46gn';
  const clientId=async()=>RELEASE_CLIENT_ID||(await chrome.storage.local.get(clientKey))[clientKey]||'';
  const read=async()=> (await chrome.storage.session.get(sessionKey))[sessionKey];
  const clear=()=>chrome.storage.session.remove(sessionKey);

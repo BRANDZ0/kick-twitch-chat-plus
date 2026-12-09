@@ -6,7 +6,7 @@
 
 **Read, send and reply across Kick and Twitch without leaving your current stream.**
 
-![Version](https://img.shields.io/badge/version-1.4.2-9147ff)
+![Version](https://img.shields.io/badge/version-1.4.3-9147ff)
 ![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-53fc18)
 ![Status](https://img.shields.io/badge/status-private%20prototype-64748b)
 
@@ -159,3 +159,7 @@ API references: [Twitch chat](https://dev.twitch.tv/docs/api/reference/chat/#sen
 ## Version 1.4.2
 
 The cross-platform controls can be minimized with the arrow at their right edge. The preference is remembered separately for Kick and Twitch. Selecting a reply expands the controls. Twitch uses authorization code + PKCE and refreshes access tokens within the browser session. The publisher still needs to register its own public Twitch application; Kick still requires a configured companion or a future hosted token exchange.
+
+## Version 1.4.3
+
+The publisher's public Twitch application ID is built in. Users can click Connect Twitch directly without entering a client ID. The registered redirect URI must match the installed extension ID; the Web Store item and unpacked development install have separate redirect URIs. Live authorization testing is still required. Kick hosting is not yet configured.
