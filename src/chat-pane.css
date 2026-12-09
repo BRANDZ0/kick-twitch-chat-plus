@@ -593,3 +593,15 @@
 #ktw-pane .ktw-jump:hover {
   background: rgba(58, 34, 96, 0.98);
 }
+
+/* Native lists can be replaced by 7TV during startup. Keep the pane contained. */
+#ktw-pane { box-sizing:border-box; width:auto; max-width:100%; min-width:0; isolation:isolate; }
+#ktw-pane *,#ktw-pane *::before,#ktw-pane *::after { box-sizing:border-box; }
+#ktw-pane .ktw-bar { min-width:0; gap:4px; padding:0 6px; z-index:3; }
+#ktw-pane .ktw-status { min-width:0; }
+#ktw-pane .ktw-channel { max-width:clamp(40px,22cqw,100px); }
+#ktw-pane .ktw-toggle,#ktw-pane .ktw-settings-btn { flex:none; }
+#ktw-pane .ktw-list { min-width:0; }
+#ktw-pane .ktw-row { position:relative; padding-right:8px; }
+#ktw-pane .ktw-jump { position:static; flex:none; align-self:center; margin:3px; z-index:2; }
+#ktw-pane .ktw-jump[hidden]{display:none}

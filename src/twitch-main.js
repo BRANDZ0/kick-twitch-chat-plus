@@ -107,23 +107,13 @@
   }
 
   function findHost() {
-    const scrollers = [...document.querySelectorAll('[data-a-target="chat-scroller"]')];
-    const visible = scrollers.find((node) => {
-      const rect = node.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0 && node.offsetParent !== null;
-    });
-    const scroller = visible || scrollers[0];
-    if (!scroller) return null;
-    const host = scroller.parentElement;
-    if (!host) return null;
-    if (getComputedStyle(host).position === "static") host.style.position = "relative";
-    return host;
+    return KTW.findChatHost("twitch", pane?.host);
   }
 
   function ensureMounted() {
     if (!pane) return false;
     const host = findHost();
-    if (!host) return false;
+    if (!host) { pane.detach(); return false; }
     return pane.mount(host);
   }
 
@@ -132,7 +122,8 @@
     mountQueued = true;
     requestAnimationFrame(() => {
       mountQueued = false;
-      ensureMounted();
+      if (location.pathname !== lastPath) route(false);
+      else ensureMounted();
     });
   }
 
@@ -259,6 +250,7 @@
     twitch = new KTW.TwitchChat({
       channel: twitchSlug,
       onStatus: (state, detail) => {
+        if (myGeneration !== generation) return;
         setStatus("twitch", state, detail);
         if (state === "live" && !twitchNotified && pane) {
           twitchNotified = true;
@@ -384,7 +376,9 @@
   }
 
   function startObservers() {
-    observer = new MutationObserver(() => queueMount());
+    observer = new MutationObserver((records) => {
+      if (records.some(r => !r.target.closest?.("#ktw-pane"))) queueMount();
+    });
     observer.observe(document.documentElement, { childList: true, subtree: true });
     setInterval(() => {
       if (location.pathname !== lastPath) {
@@ -418,8 +412,8 @@
 
   async function boot() {
     settings = await loadSettings();
-    await loadBadgeMap();
     route(false);
+    loadBadgeMap().then(() => pane?.refreshEmotes()).catch(() => {});
     startObservers();
 
     chrome.storage.onChanged.addListener((_changes, area) => {

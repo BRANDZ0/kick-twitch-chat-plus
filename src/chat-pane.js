@@ -117,7 +117,7 @@
       toggle.type = "button";
       toggle.className = "ktw-toggle";
       toggle.textContent = "Native";
-      toggle.title = "Show Kick's original chat list instead of the merged list";
+      toggle.title = "Show the original site chat list";
       toggle.addEventListener("click", () => {
         this.setNativeMode(!this.native);
         this.onNativeModeChange(this.native);
@@ -154,28 +154,35 @@
     }
 
     mount(host) {
-      if (!host) return false;
-      // Kick can briefly keep stale chat DOM around during client-side
-      // navigation. Never leave a second pane behind.
-      for (const stray of document.querySelectorAll("#ktw-pane")) {
-        if (stray !== this.root) stray.remove();
-      }
-      const moved = this.root.parentElement !== host;
-      if (moved) host.appendChild(this.root);
-      this.host = host;
+      if (!host?.isConnected) return false;
+      const moved = this.root.parentElement !== host || this.host !== host;
       if (moved) {
+        this.detach();
+        this.host = host;
+        this.hostPosition = getComputedStyle(host).position === "static" ? host.style.position : null;
+        if (this.hostPosition !== null) host.style.position = "relative";
+        host.appendChild(this.root);
+        this.root.__ktw2?.mounted();
         requestAnimationFrame(() => {
-          if (this.following) this.scrollToBottom(false);
+          if (this.following && this.root.isConnected) this.scrollToBottom(false);
         });
       }
-      return true;
+      return this.root.isConnected;
+    }
+
+    detach() {
+      this.root.__ktw2?.detached();
+      this.root.remove();
+      if (this.host && this.hostPosition !== null && this.hostPosition !== undefined && this.host.style.position === "relative") this.host.style.position = this.hostPosition;
+      this.host = null;
+      this.hostPosition = null;
     }
 
     unmount() {
-      if (this.root.parentElement) this.root.parentElement.removeChild(this.root);
+      this.detach();
+      this.root.__ktw2?.dispose();
       if (this._docClick) document.removeEventListener("click", this._docClick);
       this._docClick = null;
-      this.host = null;
     }
 
     get mounted() {
@@ -208,7 +215,8 @@
       this.toggle.textContent = this.native ? "Merged" : "Native";
       this.toggle.title = this.native
         ? "Show the merged Kick + Twitch list"
-        : "Show Kick's original chat list instead of the merged list";
+        : "Show the original site chat list";
+      this.root.__ktw2?.nativeChanged();
       if (!this.native) this.scrollToBottom(false);
     }
 

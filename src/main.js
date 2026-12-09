@@ -116,27 +116,13 @@
   }
 
   function findHost() {
-    const all = [...document.querySelectorAll("#chatroom-messages")];
-    const visible = all.find((node) => {
-      const rect = node.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0 && node.offsetParent !== null;
-    });
-    const messages = visible || all[0];
-    if (messages && messages.parentElement) return messages.parentElement;
-    const chatroom = document.querySelector("#channel-chatroom");
-    if (chatroom) {
-      const wrapper = chatroom.querySelector(
-        ".relative.shrink.grow.overflow-hidden, [class*='overflow-hidden']",
-      );
-      if (wrapper) return wrapper;
-    }
-    return null;
+    return KTW.findChatHost("kick", pane?.host);
   }
 
   function ensureMounted() {
     if (!pane) return false;
     const host = findHost();
-    if (!host) return false;
+    if (!host) { pane.detach(); return false; }
     return pane.mount(host);
   }
 
@@ -145,7 +131,8 @@
     mountQueued = true;
     requestAnimationFrame(() => {
       mountQueued = false;
-      ensureMounted();
+      if (location.pathname !== lastPath) route(false);
+      else ensureMounted();
     });
   }
 
@@ -204,6 +191,7 @@
     twitch = new KTW.TwitchChat({
       channel: twitchSlug,
       onStatus: (state, detail) => {
+        if (myGeneration !== generation) return;
         setStatus("twitch", state, detail);
         if (state === "live" && !twitchNotified && pane) {
           twitchNotified = true;
@@ -268,6 +256,7 @@
     kick = new KTW.KickChat({
       chatId,
       onStatus: (state, detail) => {
+        if (myGeneration !== generation) return;
         centrifugoLive = state === "live";
         updateKickStatus(state === "error" ? detail : null);
       },
@@ -373,7 +362,9 @@
   }
 
   function startObservers() {
-    observer = new MutationObserver(() => queueMount());
+    observer = new MutationObserver((records) => {
+      if (records.some(r => !r.target.closest?.("#ktw-pane"))) queueMount();
+    });
     observer.observe(document.documentElement, { childList: true, subtree: true });
     setInterval(() => {
       if (location.pathname !== lastPath) {
@@ -406,8 +397,8 @@
 
   async function boot() {
     settings = await loadSettings();
-    await loadBadgeMap();
     route(false);
+    loadBadgeMap().then(() => pane?.refreshEmotes()).catch(() => {});
     startObservers();
 
     chrome.storage.onChanged.addListener((changes, area) => {
