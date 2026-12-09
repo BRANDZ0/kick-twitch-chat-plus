@@ -1,0 +1,44 @@
+name: Verify Chrome Web Store item
+on:
+  workflow_dispatch:
+    inputs:
+      publisher_id:
+        description: Publisher ID from Chrome Web Store Publisher Settings
+        required: true
+        type: string
+      item_id:
+        description: 32-character extension ID from the draft
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          workload_identity_provider: projects/942197438661/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: chrome-extension-publisher@kick-twitch-chat-plus.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore.readonly
+          access_token_lifetime: 600s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Read the item status without modifying the listing
+        env:
+          CWS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          PUBLISHER_ID: ${{ inputs.publisher_id }}
+          ITEM_ID: ${{ inputs.item_id }}
+        run: |
+          set -euo pipefail
+          [[ "$PUBLISHER_ID" =~ ^[a-zA-Z0-9_-]+$ ]]
+          [[ "$ITEM_ID" =~ ^[a-p]{32}$ ]]
+          curl --silent --show-error --fail-with-body --max-time 30 \
+            -H "Authorization: Bearer $CWS_TOKEN" \
+            "https://chromewebstore.googleapis.com/v2/publishers/$PUBLISHER_ID/items/$ITEM_ID:fetchStatus"
+          echo
