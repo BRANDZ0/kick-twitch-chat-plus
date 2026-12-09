@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Kick + Twitch Chat Plus",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "description": "Merge Kick and Twitch live chats with emotes, channel mapping and optional cross-platform messaging.",
   "permissions": [
     "storage",
@@ -16,7 +16,7 @@
     "https://api.twitch.tv/*",
     "https://api.kick.com/*",
     "https://id.kick.com/*",
-    "https://kick-twitch-chat-auth.alexgoat07.workers.dev/*"
+    "https://kick-twitch-chat-auth.chatplus-connect.workers.dev/*"
   ],
   "background": {
     "service_worker": "src/background.js"

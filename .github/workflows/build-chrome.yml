@@ -44,6 +44,10 @@ jobs:
           root = pathlib.Path.cwd()
           m = json.loads((root / 'manifest.json').read_text())
           assert m['manifest_version'] == 3
+          import base64, hashlib
+          key = base64.b64decode(m['key'], validate=True)
+          extension_id = ''.join(chr(97+int(c,16)) for c in hashlib.sha256(key).hexdigest()[:32])
+          assert extension_id == 'anhfaolnigjnmabfkjejpeppicjpobkp', extension_id
           version = m['version']
           assert re.fullmatch(r'[0-9]+(?:\.[0-9]+){0,3}', version)
           required = {'manifest.json', 'ktw2-options.html', 'ktw2-options.js', 'ktw2-options.css', 'src/bridge-worker.js', 'src/direct-auth.js', 'src/kick-auth.js'}
