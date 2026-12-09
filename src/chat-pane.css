@@ -605,3 +605,11 @@
 #ktw-pane .ktw-row { position:relative; padding-right:8px; }
 #ktw-pane .ktw-jump { position:static; flex:none; align-self:center; margin:3px; z-index:2; }
 #ktw-pane .ktw-jump[hidden]{display:none}
+
+/* Keep the independent viewport outside React/7TV scrolling containers. */
+#ktw-pane.ktw-viewport-portal{position:fixed;inset:auto;max-width:none;max-height:none;z-index:49;contain:layout style paint;overflow:hidden}
+#ktw-pane[hidden]{display:none!important}
+#ktw-pane .ktw-list{display:flex;flex-direction:column;overflow-anchor:none;scroll-behavior:auto!important;min-height:0;max-height:100%;overscroll-behavior:contain}
+#ktw-pane .ktw-list::before{content:"";flex:0 0 0;margin-top:auto}
+#ktw-pane .ktw-list>.ktw-row{flex:0 0 auto;min-width:0}
+#ktw-pane.ktw-native .ktw-list{display:none}

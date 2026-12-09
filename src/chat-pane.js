@@ -11,6 +11,8 @@
       this.onAppearanceChange = onAppearanceChange || (() => {});
       this.native = false;
       this.following = true;
+      this.portal = location.hostname === "www.twitch.tv";
+      this.scrollIntentUntil = 0;
       this.seen = new Set();
       this.seenQueue = [];
       this.maxRows = 350;
@@ -131,6 +133,9 @@
       list.setAttribute("aria-live", "polite");
       list.setAttribute("aria-relevant", "additions");
       list.addEventListener("scroll", () => this.updateScrollState(), { passive: true });
+      const intent = () => { this.scrollIntentUntil = performance.now() + 1200; };
+      for (const event of ["wheel","touchmove","pointerdown","keydown"]) list.addEventListener(event, intent, {passive:true});
+      list.tabIndex = 0;
       this.list = list;
 
       const jump = document.createElement("button");
@@ -155,23 +160,58 @@
 
     mount(host) {
       if (!host?.isConnected) return false;
-      const moved = this.root.parentElement !== host || this.host !== host;
+      const parent = this.portal ? (document.fullscreenElement || document.body) : host;
+      const moved = this.root.parentElement !== parent || this.host !== host;
       if (moved) {
         this.detach();
         this.host = host;
-        this.hostPosition = getComputedStyle(host).position === "static" ? host.style.position : null;
-        if (this.hostPosition !== null) host.style.position = "relative";
-        host.appendChild(this.root);
+        if (!this.portal) {
+          this.hostPosition = getComputedStyle(host).position === "static" ? host.style.position : null;
+          if (this.hostPosition !== null) host.style.position = "relative";
+        }
+        parent.appendChild(this.root);
+        if (this.portal) this.root.classList.add("ktw-viewport-portal");
         this.root.__ktw2?.mounted();
-        requestAnimationFrame(() => {
-          if (this.following && this.root.isConnected) this.scrollToBottom(false);
+        this.resizeObserver = new ResizeObserver(() => {
+          this.syncViewport();
+          if (this.following) this.scrollToBottom(false);
         });
+        this.resizeObserver.observe(host);
+        this.resizeObserver.observe(this.list);
+        this.viewportListener = () => this.syncViewport();
+        window.addEventListener("resize", this.viewportListener);
+        window.addEventListener("scroll", this.viewportListener, true);
+        this.list.addEventListener("load", this._imageLoad = () => { if (this.following) this.scrollToBottom(false); }, true);
+        requestAnimationFrame(() => { if (this.following && this.root.isConnected) this.scrollToBottom(false); });
       }
+      this.syncViewport();
       this.root.__ktw2?.syncNative();
       return this.root.isConnected;
     }
 
+    syncViewport() {
+      if (!this.portal || !this.host?.isConnected) return;
+      const r = KTW.chatViewport(this.host);
+      const shown = r.width >= 100 && r.height >= 60;
+      this.root.hidden = !shown;
+      if (!shown) return;
+      const next = [r.left,r.top,r.width,this.native?30:r.height].map(Math.round).join(",");
+      if (next === this.viewportKey) return;
+      this.viewportKey = next;
+      Object.assign(this.root.style,{left:Math.round(r.left)+"px",top:Math.round(r.top)+"px",width:Math.round(r.width)+"px",height:Math.round(this.native?30:r.height)+"px"});
+      if (this.following) this.scrollToBottom(false);
+    }
+
     detach() {
+      this.resizeObserver?.disconnect();
+      this.resizeObserver = null;
+      if (this.viewportListener) {
+        window.removeEventListener("resize",this.viewportListener);
+        window.removeEventListener("scroll",this.viewportListener,true);
+      }
+      if (this._imageLoad) this.list.removeEventListener("load",this._imageLoad,true);
+      this.viewportListener = null;
+      this.viewportKey = null;
       this.root.__ktw2?.detached();
       this.root.remove();
       if (this.host && this.hostPosition !== null && this.hostPosition !== undefined && this.host.style.position === "relative") this.host.style.position = this.hostPosition;
@@ -217,6 +257,7 @@
       this.toggle.title = this.native
         ? "Show the merged Kick + Twitch list"
         : "Show the original site chat list";
+      this.syncViewport();
       this.root.__ktw2?.nativeChanged();
       if (!this.native) this.scrollToBottom(false);
     }
@@ -253,14 +294,16 @@
 
     updateScrollState() {
       const near = this.isNearBottom();
-      this.following = near;
-      this.jump.hidden = near;
+      if (near) this.following = true;
+      else if (performance.now() < this.scrollIntentUntil) this.following = false;
+      this.jump.hidden = this.following;
     }
 
     scrollToBottom(smooth) {
       const list = this.list;
       this.following = true;
-      list.scrollTo({ top: list.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+      this.scrollIntentUntil = 0;
+      list.scrollTop = list.scrollHeight;
       this.jump.hidden = true;
     }
 
@@ -384,6 +427,7 @@
     }
 
     reset() {
+      this.following = true;
       this.list.textContent = "";
       this.seen.clear();
       this.seenQueue.length = 0;

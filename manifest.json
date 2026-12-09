@@ -1,17 +1,20 @@
 {
   "manifest_version": 3,
   "name": "Kick + Twitch Chat Plus",
-  "version": "1.3.3",
-  "description": "Private prototype for merged Kick and Twitch chat, two-way messaging, replies and emotes.",
+  "version": "1.4.0",
+  "description": "Merge Kick and Twitch live chats with emotes, channel mapping and optional cross-platform messaging.",
   "permissions": [
-    "storage"
+    "storage",
+    "identity"
   ],
   "host_permissions": [
     "https://gql.twitch.tv/*",
     "https://7tv.io/*",
     "https://kick.com/*",
     "https://web.kick.com/*",
-    "http://127.0.0.1:18743/*"
+    "http://127.0.0.1:18743/*",
+    "https://id.twitch.tv/*",
+    "https://api.twitch.tv/*"
   ],
   "background": {
     "service_worker": "src/background.js"
@@ -62,7 +65,7 @@
     }
   ],
   "action": {
-    "default_title": "Kick + Twitch Chat",
+    "default_title": "Kick + Twitch Chat Plus",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
