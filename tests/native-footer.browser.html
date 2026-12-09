@@ -21,6 +21,16 @@ try{
  hidden=api.applySuppression(root,api.suppression(layout,new Set(),false));assert(visible(points)&&!visible(wrap)&&!visible(quick),'same-site reply retains points');
  api.applySuppression(root,[]);assert(visible(wrap)&&visible(quick),'close restores native controls');
  api.applySuppression(root,api.suppression(layout,new Set(),true));root.remove();assert(visible(footer),'removed pane cannot suppress native');
+ // Twitch fixture follows the supplied native action-row structure.
+ const room=document.getElementById('channel-chatroom');room.replaceChildren();
+ room.innerHTML='<div id="tw-host" style="height:550px;width:370px"><div id="ktw-pane"></div></div><div class="chat-input" style="width:370px"><div style="height:40px"><textarea data-a-target="chat-input" style="width:300px;height:32px">Twitch draft</textarea></div><div class="chat-input__buttons-container" data-test-selector="chat-input-buttons-container" style="height:35px"><div data-test-selector="community-points-summary"><button aria-label="Bits and Points Balances">0</button><button aria-label="Claim Bonus">Bonus</button></div><seventv-chat-input-button-container>Mod logs</seventv-chat-input-button-container><button data-a-target="chat-settings" aria-label="Chat settings">Settings</button><button data-a-target="chat-send-button" aria-label="Send Chat">Chat</button></div></div>';
+ const twRoot=room.querySelector('#ktw-pane'),twHost=room.querySelector('#tw-host'),twActions=room.querySelector('[data-test-selector="chat-input-buttons-container"]'),twInput=room.querySelector('textarea');
+ let tw=api.locate(twHost,'twitch');assert(tw&&api.twitchActionRow(tw)===twActions,'Twitch action row discovered');
+ let twHidden=api.applySuppression(twRoot,api.suppression(tw,new Set(),true));assert(twHidden.has(twActions)&&!visible(twActions)&&!visible(twInput),'Kick composition hides Twitch actions and input');
+ tw=api.locate(twHost,'twitch',tw);assert(tw&&api.suppression(tw,twHidden,true).includes(twActions),'hidden Twitch actions rediscovered');
+ api.applySuppression(twRoot,[]);assert(visible(twActions)&&visible(twInput)&&twInput.value==='Twitch draft','Twitch native input and balances restored');
+ api.applySuppression(twRoot,api.suppression(tw,new Set(),false));assert(visible(twActions),'same-platform composition preserves native rewards');
+ api.applySuppression(twRoot,[]);
  document.documentElement.dataset.testResult='pass';
 }catch(e){document.documentElement.dataset.testResult='fail';document.body.append(document.createTextNode(e.message));}
 </script>

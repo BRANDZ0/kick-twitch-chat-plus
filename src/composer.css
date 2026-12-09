@@ -72,3 +72,20 @@
 /* Stale markers are harmless if the composer is closed, disconnected, or removed. */
 html:has(#ktw-pane[data-ktw-native-hide="true"]:not([hidden]):not(.ktw-native)) body .ktw2-native-suppressed{display:none!important}
 html:has(#ktw-pane[data-ktw-native-hide="true"]:not([hidden]):not(.ktw-native)) body #chat-input-wrapper.ktw2-native-suppressed,html:has(#ktw-pane[data-ktw-native-hide="true"]:not([hidden]):not(.ktw-native)) body #quick-emotes-holder.ktw2-native-suppressed,html:has(#ktw-pane[data-ktw-native-hide="true"]:not([hidden]):not(.ktw-native)) body #send-message-button.ktw2-native-suppressed{display:none!important}
+
+/* Compact reply UI: no duplicate platform/account toolbar, no persistent connected banner. */
+#ktw-pane:not(.ktw-native) .ktw2-composer{padding:4px 6px;gap:3px}
+#ktw-pane .ktw2-composer-body,#ktw-pane .ktw2-editor{gap:3px}
+#ktw-pane .ktw2-input-row{gap:3px;align-items:stretch}
+#ktw-pane .ktw2-input-row textarea{min-height:34px;max-height:78px;resize:none;padding:6px;line-height:20px;overflow-y:auto}
+#ktw-pane .ktw2-input-row .ktw2-emote-toggle{background:#202229;color:#ddd;flex:0 0 30px;padding:2px;font-size:20px;font-weight:400;line-height:1}
+#ktw-pane .ktw2-composer[data-platform=kick] .ktw2-input-row .ktw2-emote-toggle{background:#202229;color:#ddd}
+#ktw-pane .ktw2-context{align-items:center;gap:4px;min-height:20px}
+#ktw-pane .ktw2-context>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#ktw-pane .ktw2-context>button{border:0;background:transparent;padding:0 4px;font-size:17px;line-height:1.2}
+#ktw-pane .ktw2-quick-emotes{gap:3px}
+#ktw-pane .ktw2-quick-emotes button{height:26px;flex-basis:26px}
+#ktw-pane .ktw2-quick-emotes img{height:24px;max-width:24px}
+#ktw-pane .ktw2-account-menu{display:flex;flex-wrap:wrap;gap:5px;padding-top:6px}
+#ktw-pane .ktw2-account-info{width:100%;font-size:11px;overflow-wrap:anywhere;color:#b8bdca}
+#ktw-pane .ktw2-account-menu button{background:#292b33;color:#eee;border:1px solid #454751;border-radius:4px;padding:4px 8px;font:inherit;cursor:pointer}

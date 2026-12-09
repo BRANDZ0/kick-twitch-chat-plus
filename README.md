@@ -223,3 +223,7 @@ Uses Kick's explicit chat-input wrapper, quick-emote holder and separate send bu
 ## 1.5.10 — Native footer restore and cross-platform hiding
 
 Uses the verified Kick footer structure (input wrapper, quick-emote strip, channel points, gift shop and chat settings) to hide the complete footer during cross-platform composition. Same-platform replies retain reward controls. Suppression is gated by the connected visible merged pane and clears stale extension markers; closing/minimizing returns to the native destination. Does not change the site's contenteditable, login or chat restrictions. Adds a real Chromium DOM/CSS regression using a reduced fixture matching the inspected footer structure. Live testing with Kick and 7TV is still required.
+
+## 1.5.11 — Compact replies and Twitch native action suppression
+
+Removes the redundant platform/account row and persistent connected notice from the composer. Account management and refresh are in the merged settings menu; the emote picker is an inline button, reply cancel is compact, and the input grows only when needed. Cross-platform composition on Twitch suppresses the verified native chat-input buttons container (points, bits, bonus, settings and send), restoring it on close or native selection. The same-site native reward controls remain accessible. Adds a Chromium regression fixture for Twitch native footer restoration. Live website testing is required.

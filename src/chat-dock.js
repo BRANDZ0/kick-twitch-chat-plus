@@ -7,6 +7,21 @@
  const kickWrapper='#chat-input-wrapper,.chat-input-wrapper,[data-testid="chat-input-wrapper"]';
  const kickQuick='#quick-emotes-holder,.quick-emotes-holder,[data-testid="quick-emotes-holder"],[data-testid="quick-emotes"]';
  const kickPicker='#chat-emotes-picker-panel';
+ const twitchActions='[data-test-selector="chat-input-buttons-container"],.chat-input__buttons-container';
+ // Stable Twitch attributes from the inspected DOM. Find only the action row
+ // belonging to the current chat input, not a page-wide points or settings button.
+ function twitchActionRow(layout){
+  if(layout?.platform!=='twitch')return null;
+  const {host,input}=layout;
+  for(let p=input.parentElement,i=0;p&&p!==document.body&&i<8;p=p.parentElement,i++){
+   const b=rect(p),h=rect(host);
+   if(b.width>h.width+110||b.height>window.innerHeight+120)break;
+   const rows=[...p.querySelectorAll(twitchActions)].filter(n=>!own(n)&&!host.contains(n)&&!n.contains(host)&&!n.contains(input)&&!n.querySelector(generic)&&n.querySelector('[data-a-target="chat-send-button"]'));
+   if(rows.length===1)return rows[0];
+   if(rows.length>1)return null;
+  }
+  return null;
+ }
  const kickPoints='[data-testid="channel-points-button"]',kickGift='[data-testid="gift-shop-button"]',kickSettings='button[aria-label="Chat Settings"]';
  // Match the actual native Kick footer structure, not a guessed flex class.
  function kickFooter(layout){
@@ -83,7 +98,7 @@
  function suppression(layout,already=new Set(),crossPlatform=false){
   if(!layout?.input?.isConnected)return [];
   const {input,scope,host}=layout,result=new Set();
-  if(crossPlatform){const footer=kickFooter(layout);if(footer)return [footer];}
+  if(crossPlatform){const footer=kickFooter(layout);if(footer)return [footer];const actions=twitchActionRow(layout);if(actions)result.add(actions);}
   const add=n=>{if(n&&n!==scope&&scope.contains(n)&&!own(n)&&!n.contains(host)&&!host.contains(n)&&safe(n))result.add(n);};
   if(layout.platform==='kick'){
    const wrapper=layout.wrapper;
@@ -138,5 +153,5 @@
   for(const n of already)if(n.isConnected&&scope.contains(n)&&safe(n))add(n);
   return [...result];
  }
- KTW.chatDock={locate,suppression,applySuppression,kickFooter};
+ KTW.chatDock={locate,suppression,applySuppression,kickFooter,twitchActionRow};
 })();
