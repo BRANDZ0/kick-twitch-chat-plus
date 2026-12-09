@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Moderation timeline regression</title><link rel="stylesheet" href="../src/chat-pane.css"><div id="ktw-pane"><section id="card"></section></div><script>window.KTW={}</script><script src="../src/chat-insights.js"></script><script src="../src/moderation-log.js"></script><script src="../src/moderation-ui.js"></script><script>
+try{
+ const assert=(v,m)=>{if(!v)throw Error(m)},h=new KTW.chatInsights.ChatHistory(),log=new KTW.moderationLog.ModerationLog(),user={id:'1',name:'Viewer'},card=document.getElementById('card'),mode={filter:'all',kind:'all',search:'',expanded:new Set()},pane={modLog:log};
+ h.add({src:'kick',id:'old',user,ts:1000,content:'earlier message'},1000);h.add({src:'kick',id:'m',user,ts:2000,content:'<img src=x onerror=alert(1)>'},2000);
+ const d={src:'kick',kind:'delete',messageId:'m',actor:'ModOne',reason:'Spam',ts:3000};log.record(d,h,'socket');h.moderate(d);log.record({src:'twitch',kind:'timeout',user:'Other',duration:60,ts:4000},h,'irc');
+ KTW.renderModerationPanel(pane,card,mode);assert(card.querySelectorAll('.ktw-mod-entry').length===2,'both events displayed');assert(card.textContent.includes('ModOne')&&card.textContent.includes('Not provided by Twitch chat'),'attribution labels');assert(!card.textContent.includes('earlier message'),'context hidden');
+ card.querySelector('.ktw-mod-entry[data-kind=delete] button').click();assert(card.textContent.includes('earlier message')&&card.textContent.includes('<img src=x onerror=alert(1)>')&&!card.querySelector('.ktw-mod-context img'),'context safe text only');
+ const search=card.querySelector('input');search.focus();search.value='ModOne';search.dispatchEvent(new Event('input'));assert(card.querySelectorAll('.ktw-mod-entry').length===1,'actor search');
+ log.record({src:'kick',kind:'clear',ts:5000},h,'socket');card.__ktwModRefresh();assert(document.activeElement===search,'search focus survives new events');assert(!card.textContent.includes('earlier message'),'clear purges context');
+ search.value='';search.dispatchEvent(new Event('input'));card.querySelector('.ktw-mod-filters button:last-child').click();assert(card.querySelectorAll('.ktw-mod-entry').length===1&&card.textContent.includes('Other'),'platform filter');
+ const select=card.querySelector('select');select.value='ban';select.dispatchEvent(new Event('change'));assert(card.querySelectorAll('.ktw-mod-entry').length===0,'action filter');document.documentElement.dataset.testResult='pass';
+}catch(e){document.documentElement.dataset.testResult='fail';document.body.append(document.createTextNode(e.message));}
+</script>

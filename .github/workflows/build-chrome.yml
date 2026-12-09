@@ -61,6 +61,12 @@ jobs:
         run: node --test tests/stream-metrics.test.mjs
       - name: Test moderation attribution and local context
         run: node --test tests/moderation-log.test.mjs
+      - name: Browser regression for moderation timeline
+        run: |
+          set -euo pipefail
+          browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          "$browser" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$PWD/tests/moderation-ui.browser.html" > /tmp/chat-mod-dom.html
+          grep -q 'data-test-result="pass"' /tmp/chat-mod-dom.html || { cat /tmp/chat-mod-dom.html; exit 1; }
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail
