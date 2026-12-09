@@ -10,7 +10,7 @@
  const rowBuilder=KTW.buildMessageRow;
  KTW.buildMessageRow=function(msg,settings){const row=rowBuilder(msg,settings);if(validId(msg.id)){const b=button('↩',()=>{const pane=row.closest('#ktw-pane');if(pane?.__ktw2) pane.__ktw2.reply(msg);});b.className='ktw2-reply-button';b.title=`Reply on ${title(msg.src)} to ${msg.user.name}`;b.setAttribute('aria-label',b.title);row.append(b);}return row;};
  const build=proto.build;
- proto.build=function(){const root=build.call(this),pane=this;let target=nativePlatform,channels={},reply=null,accounts={},bridgeState='checking',busy=false,revision=0,accountRevision=0,emoteRevision=0,expanded=false,collapsed=false,collapseRevision=0,accountTimer=null,suppressed=new Set(),disposed=false;const drafts={kick:'',twitch:''};const selectedKick=new Map(),quick=el('div',null,'ktw2-quick-emotes'),quickLogic=KTW.quickEmotes;let entries=[],entriesPlatform=null,entriesChannel=null,quickHistory=[],quickScope='',quickRevision=0,loadingKey='',loadedKey='',saveChain=Promise.resolve(),accountKey='';quick.hidden=true;quick.setAttribute('aria-label','Frequently used emotes — click to send immediately');
+ proto.build=function(){const root=build.call(this),pane=this;let target=nativePlatform,channels={},reply=null,accounts={},bridgeState='checking',busy=false,revision=0,accountRevision=0,emoteRevision=0,expanded=false,collapsed=true,accountTimer=null,suppressed=new Set(),disposed=false;const drafts={kick:'',twitch:''};const selectedKick=new Map(),quick=el('div',null,'ktw2-quick-emotes'),quickLogic=KTW.quickEmotes;let entries=[],entriesPlatform=null,entriesChannel=null,quickHistory=[],quickScope='',quickRevision=0,loadingKey='',loadedKey='',saveChain=Promise.resolve(),accountKey='';quick.hidden=true;quick.setAttribute('aria-label','Frequently used emotes — click to send immediately');
   const form=el('form',null,'ktw2-composer'),bar=el('div',null,'ktw2-tools'),selector=el('select'),input=el('textarea'),context=el('div',null,'ktw2-context'),status=el('div',null,'ktw2-status'),picker=el('div',null,'ktw2-picker'),search=el('input'),grid=el('div',null,'ktw2-emotes');
   for(const p of ['kick','twitch']){const o=el('option',title(p));o.value=p;selector.append(o);}selector.value=target;selector.setAttribute('aria-label','Message destination');
   input.rows=2;input.maxLength=2048;input.setAttribute('aria-label','Merged chat message');search.placeholder='Search emotes';search.setAttribute('aria-label','Search emotes');picker.hidden=true;picker.append(search,grid);
@@ -18,12 +18,10 @@
   const send=el('button','Send');send.type='submit';const cancel=button('Cancel reply',()=>{if(busy)return;reply=null;update();});const emoteButton=button('Emotes',()=>{picker.hidden=!picker.hidden;if(!picker.hidden)loadEmotes();});const accountsButton=button('Accounts',()=>{chrome.runtime.sendMessage({type:'ktw2:open-options'}).catch(()=>{});});accountsButton.title='Open extension account settings';const refresh=button('Refresh',()=>refreshAccounts());refresh.title='Refresh account connection';
   const composeToggle=button('Write',()=>{expanded=!expanded;if(!expanded){reply=null;picker.hidden=true;}update();if(expanded&&accounts[target])input.focus();});
   const editor=el('div',null,'ktw2-editor');
-  const collapseKey='ktwComposerCollapsed:'+nativePlatform;
-  const collapse=button('⌄',()=>setCollapsed(!collapsed,true));collapse.className='ktw2-collapse';collapse.setAttribute('aria-controls','ktw2-composer-body');
+  const collapse=button('⌄',()=>setCollapsed(!collapsed));collapse.className='ktw2-collapse';collapse.setAttribute('aria-controls','ktw2-composer-body');
   const body=el('div',null,'ktw2-composer-body');body.id='ktw2-composer-body';
   const collapsedLabel=el('span','Cross-platform chat','ktw2-collapsed-label');
-  function setCollapsed(value,persist=false){if(busy)return;collapsed=Boolean(value);if(persist){collapseRevision++;chrome.storage.local.set({[collapseKey]:collapsed}).catch(()=>{});}if(collapsed){picker.hidden=true;emoteRevision++;loadingKey='';}else{loadedKey='';}update();if(pane.following)pane.scrollToBottom(false);}
-  const initialRevision=collapseRevision;chrome.storage.local.get(collapseKey).then(s=>{if(!disposed&&collapseRevision===initialRevision&&s[collapseKey]!==undefined)setCollapsed(s[collapseKey]);}).catch(()=>{});
+  function setCollapsed(value){if(busy)return;collapsed=Boolean(value);if(collapsed){picker.hidden=true;emoteRevision++;loadingKey='';}else{loadedKey='';}update();if(pane.following)pane.scrollToBottom(false);}
   const labels={checking:'Checking accounts…',unpaired:'Connect accounts to send across platforms.',offline:'Connect a platform account to send messages.',invalid:'Reconnect your account in Accounts.',ready:''};
   function restoreNative(){for(const n of suppressed)n.classList.remove('ktw2-native-suppressed');suppressed.clear();}
   function syncNative(){
@@ -112,8 +110,8 @@
   const inputRow=el('div',null,'ktw2-input-row');inputRow.append(input,send);editor.append(quick,inputRow,emoteButton,picker);body.append(context,editor,status);form.append(body,bar);root.append(form);
   const onFocus=()=>{if(document.visibilityState==='visible'){loadedKey='';refreshAccounts();}};
   root.__ktw2={
-    reply(msg){if(busy||!validId(msg.id)||!channels[msg.src])return;choose(msg.src);setCollapsed(false,true);expanded=true;reply={id:msg.id,user:msg.user.name,platform:msg.src,channel:channels[msg.src],preview:String(msg.text||msg.content||'').slice(0,100)};update();if(accounts[target])input.focus();else note('Connect '+title(target)+' to reply.');},
-    setChannels(next){revision++;emoteRevision++;channels={...next};reply=null;expanded=false;target=nativePlatform;drafts.kick=drafts.twitch='';selectedKick.clear();input.value='';picker.hidden=true;search.value='';resetEmotes();update();},
+    reply(msg){if(busy||!validId(msg.id)||!channels[msg.src])return;choose(msg.src);setCollapsed(false);expanded=true;reply={id:msg.id,user:msg.user.name,platform:msg.src,channel:channels[msg.src],preview:String(msg.text||msg.content||'').slice(0,100)};update();if(accounts[target])input.focus();else note('Connect '+title(target)+' to reply.');},
+    setChannels(next){revision++;emoteRevision++;channels={...next};reply=null;expanded=false;collapsed=true;target=nativePlatform;drafts.kick=drafts.twitch='';selectedKick.clear();input.value='';picker.hidden=true;search.value='';resetEmotes();update();},
     mounted(){if(disposed)return;refreshAccounts();if(!accountTimer){accountTimer=setInterval(onFocus,30000);window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',onFocus);}},
     detached(){accountRevision++;emoteRevision++;loadingKey='';loadedKey='';restoreNative();clearInterval(accountTimer);accountTimer=null;window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onFocus);},
     dispose(){disposed=true;revision++;emoteRevision++;this.detached();},

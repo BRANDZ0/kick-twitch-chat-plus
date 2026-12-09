@@ -187,3 +187,7 @@ Adds up to eight frequently used or suggested emotes above the message box, rank
 ## 1.5.1 — Bottom controls and one-click emote replies
 
 Moves the platform/account controls below the composer and status inside the merged chat pane. Native Twitch controls remain untouched; on Kick only identified text input/send and emote strips are suppressed when possible, never a containing native composer or known reward controls. The quick emote row sends an individual emote immediately to the current channel or locked reply, preserving unsent text; the full picker inserts into the draft. Successful sends update scoped usage. Native emotes are prioritized when usage is equal. Live layout and platform-specific emote entitlement still need verification.
+
+## 1.5.2 — Collapsed by default
+
+The cross-platform composer starts minimized on both sites and resets to minimized when changing channels. Manual expansion is temporary for the current pane; replying expands it automatically without changing future defaults. Previous saved expansion preferences are ignored. Authentication and native controls are unchanged.
