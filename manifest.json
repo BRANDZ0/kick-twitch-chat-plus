@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Kick + Twitch Chat Plus",
-  "version": "1.5.7",
+  "version": "1.5.8",
   "description": "Merge Kick and Twitch live chats with emotes, channel mapping and optional cross-platform messaging.",
   "permissions": [
     "storage",
@@ -43,6 +43,7 @@
         "src/active-count-placement.js",
         "src/chat-insights-ui.js",
         "src/chat-dock.js",
+        "src/composer-ui-state.js",
         "src/composer.js",
         "src/main.js"
       ],
@@ -70,6 +71,7 @@
         "src/active-count-placement.js",
         "src/chat-insights-ui.js",
         "src/chat-dock.js",
+        "src/composer-ui-state.js",
         "src/composer.js",
         "src/twitch-main.js"
       ],

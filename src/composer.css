@@ -53,3 +53,17 @@
 /* The composer stays in the bounded merged viewport, not the native flex column. */
 #ktw-pane .ktw2-composer{order:4;flex:0 0 auto;max-height:40%;overflow:auto;overscroll-behavior:contain}
 #ktw-pane .ktw2-composer.ktw2-collapsed{max-height:none;min-height:26px;overflow:visible}
+
+/* Option A: single persistent footer, expanded editor above it. */
+#ktw-pane .ktw2-composer[hidden]{display:none!important}
+#ktw-pane:not(.ktw-native) .ktw2-composer{order:3;padding:6px 7px;max-height:40%;overflow:auto}
+#ktw-pane .ktw2-tools{border-top:0;padding-top:1px;gap:4px;flex-wrap:wrap}
+#ktw-pane:not(.ktw-native) .ktw-bar{order:4;min-height:32px;flex-wrap:wrap;gap:4px;padding:3px 6px;background:var(--ktw-bg)}
+#ktw-pane:not(.ktw-native) .ktw-bar .ktw-channel,#ktw-pane:not(.ktw-native) .ktw2-native-label{display:none}
+#ktw-pane .ktw2-destination,#ktw-pane .ktw-bar>.ktw2-collapse{border:1px solid transparent;border-radius:5px;background:transparent;color:inherit;font:inherit;line-height:1.35;cursor:pointer;padding:3px 5px;white-space:nowrap}
+#ktw-pane .ktw2-destination[data-platform=kick]{color:#a5f68c}#ktw-pane .ktw2-destination[data-platform=twitch]{color:#d2b7ff}
+#ktw-pane .ktw2-destination[aria-pressed=true][data-platform=kick]{border-color:#53fc1870;background:#53fc1814}#ktw-pane .ktw2-destination[aria-pressed=true][data-platform=twitch]{border-color:#9147ff88;background:#9147ff20}
+#ktw-pane .ktw2-destination:hover:not(:disabled),#ktw-pane .ktw-bar>.ktw2-collapse:hover:not(:disabled){background:var(--ktw-hover)}
+#ktw-pane .ktw2-destination:disabled{cursor:default;opacity:.65}#ktw-pane .ktw-bar>.ktw2-collapse{flex:0 0 24px;font-size:17px;padding:0 2px;line-height:1.2;color:#a9aebc}
+#ktw-pane.ktw-native .ktw2-destination,#ktw-pane.ktw-native .ktw-bar>.ktw2-collapse{display:none}
+#ktw-pane .ktw2-context{align-items:flex-start}#ktw-pane .ktw2-context>span{min-width:0;flex:1;overflow-wrap:anywhere}#ktw-pane .ktw2-context>button{flex:none}

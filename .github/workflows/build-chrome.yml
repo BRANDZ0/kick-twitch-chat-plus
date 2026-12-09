@@ -45,6 +45,8 @@ jobs:
         run: node --test tests/chat-dock.test.mjs
       - name: Test native viewer-count placement
         run: node --test tests/active-count-placement.test.mjs
+      - name: Test compact composer transitions
+        run: node --test tests/composer-ui-state.test.mjs
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail
