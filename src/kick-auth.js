@@ -10,7 +10,10 @@
  function serial(fn){const next=chain.catch(()=>{}).then(fn);chain=next;return next;}
  async function exchange(fields){
   const r=await fetch(HOST+'/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(20000)});
-  if(!r.ok)throw Object.assign(Error('Kick authorization service returned HTTP '+r.status+'.'),{status:r.status});
+  if(!r.ok){
+   let diagnostic='';try{const e=await r.json();const known=['upstream_timeout','upstream_connection','upstream_redirect','upstream_http','upstream_challenge','invalid_client','invalid_grant','invalid_request','unauthorized_client','unsupported_grant_type','invalid_scope','server_error','temporarily_unavailable','access_denied','invalid_response_json','invalid_access_token','invalid_expiry','invalid_refresh_token'];if(known.includes(e?.code))diagnostic=' — '+e.code;if(Number.isInteger(e?.upstream_status)&&e.upstream_status>=100&&e.upstream_status<=599)diagnostic+=' (Kick HTTP '+e.upstream_status+')';}catch{}
+   throw Object.assign(Error('Kick authorization service returned HTTP '+r.status+diagnostic+'.'),{status:r.status});
+  }
   const t=await r.json(),n=Number(t.expires_in);
   if(typeof t.access_token!=='string'||typeof t.refresh_token!=='string'||!Number.isFinite(n)||n<=0)throw Error('Invalid Kick token response.');
   return {token:t.access_token,refresh:t.refresh_token,expires:Date.now()+n*1000};

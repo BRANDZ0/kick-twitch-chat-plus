@@ -32,11 +32,36 @@ export default {async fetch(req,env){
  }else if(b.grant_type==='refresh_token'&&valid(b.refresh_token,4096)){
  fields={grant_type:'refresh_token',refresh_token:b.refresh_token};
  }else return json({error:'Invalid grant'},400,true);
+ // Explicit URL-encoded bytes and JSON negotiation, per Kick's OAuth specification.
+ const body=new URLSearchParams({...fields,client_id:env.KICK_CLIENT_ID,client_secret:env.KICK_CLIENT_SECRET}).toString();
+ let r;
+ try {
+  r=await fetch(TOKEN_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body,redirect:'manual',signal:AbortSignal.timeout(15000)});
+ } catch(e) {
+  const code=e?.name==='TimeoutError'||e?.name==='AbortError'?'upstream_timeout':'upstream_connection';
+  return json({error:'Kick token endpoint could not be reached',code},502,true);
+ }
+ if(r.status>=300&&r.status<400)return json({error:'Unexpected redirect from Kick token endpoint',code:'upstream_redirect',upstream_status:r.status},502,true);
+ if(!r.ok){
+  let errorCode='upstream_http';
+  // Only return fixed allowlisted codes, never the raw upstream response or descriptions.
+  if((r.headers.get('content-type')||'').toLowerCase().includes('json')){
+   try{const e=await smallJson(r);if(['invalid_client','invalid_grant','invalid_request','unauthorized_client','unsupported_grant_type','invalid_scope','server_error','temporarily_unavailable','access_denied'].includes(e?.error))errorCode=e.error;}catch{}
+  }else if(r.headers.get('cf-mitigated')==='challenge')errorCode='upstream_challenge';
+  return json({error:'Kick rejected the authorization request',code:errorCode,upstream_status:r.status},[400,401,403,429].includes(r.status)?r.status:502,true);
+ }
+ let t;
  try{
- const r=await fetch(TOKEN_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({...fields,client_id:env.KICK_CLIENT_ID,client_secret:env.KICK_CLIENT_SECRET}),redirect:'error',signal:AbortSignal.timeout(15000)});
- if(!r.ok)return json({error:'Kick rejected the authorization request'},[400,401,403,429].includes(r.status)?r.status:502,true);
- const t=await r.json(),expiry=Number(t.expires_in);
- if(!valid(t.access_token,8192)||!Number.isFinite(expiry)||expiry<=0||expiry>31536000||!valid(t.refresh_token,8192))return json({error:'Invalid token response'},502,true);
- return json({access_token:t.access_token,refresh_token:t.refresh_token,expires_in:expiry},200,true);
- }catch{return json({error:'Kick authorization temporarily unavailable'},502,true);}
+  // Token responses can include long JWTs; use a separately bounded reader.
+  const reader=r.body?.getReader();if(!reader)throw Error('missing body');
+  const decoder=new TextDecoder('utf-8',{fatal:true});let size=0,raw='';
+  try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>65536){await reader.cancel();throw Error('body too large');}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();t=JSON.parse(raw);}finally{reader.releaseLock();}
+ }catch{return json({error:'Kick returned an unreadable token response',code:'invalid_response_json',upstream_status:r.status},502,true);}
+ const expiry=Number(t?.expires_in);
+ if(!valid(t?.access_token,16384))return json({error:'Kick response has no valid access token',code:'invalid_access_token',upstream_status:r.status},502,true);
+ if(!Number.isFinite(expiry)||expiry<=0||expiry>31536000)return json({error:'Kick response has an invalid token lifetime',code:'invalid_expiry',upstream_status:r.status},502,true);
+ // A refresh response may omit a replacement; retain the existing refresh token in that case.
+ const refresh=t.refresh_token??(fields.grant_type==='refresh_token'?fields.refresh_token:null);
+ if(!valid(refresh,16384))return json({error:'Kick response has no valid refresh token',code:'invalid_refresh_token',upstream_status:r.status},502,true);
+ return json({access_token:t.access_token,refresh_token:refresh,expires_in:expiry},200,true);
 }};

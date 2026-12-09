@@ -175,3 +175,7 @@ Kick now uses a tab-scoped, temporary declarative redirect to an extension-local
 ## 1.4.8 — Correct Kick application identifier
 
 Corrects the public Kick application ID against the developer dashboard. The hosted Worker and browser must both use the corrected ID. The previous typo caused Kick's authorization page to reject the application before token exchange. Live testing is required.
+
+## 1.4.9 — Kick token exchange compatibility and diagnostics
+
+Uses explicit form-encoded request bodies and JSON negotiation for Kick OAuth, safely reports fixed diagnostic codes and upstream HTTP status, and handles token parsing and optional refresh rotation. No credential payloads or raw upstream errors are logged or displayed. Live authorization testing is required.
