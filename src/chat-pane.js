@@ -135,7 +135,11 @@
       list.setAttribute("aria-relevant", "additions");
       list.addEventListener("scroll", () => this.updateScrollState(), { passive: true });
       const intent = () => { this.scrollIntentUntil = performance.now() + 1200; };
-      for (const event of ["wheel","touchmove","pointerdown","keydown"]) list.addEventListener(event, intent, {passive:true});
+      for (const event of ["touchmove","pointerdown","keydown"]) list.addEventListener(event, intent, {passive:true});
+      list.addEventListener("wheel", (event) => {
+        intent();
+        if(event.deltaY<0&&list.scrollHeight>list.clientHeight){this.following=false;this.jump.hidden=false;}
+      }, {passive:true});
       list.tabIndex = 0;
       this.list = list;
 

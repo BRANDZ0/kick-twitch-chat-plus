@@ -9,7 +9,7 @@
  const build=proto.build;
  proto.build=function(){
   const root=build.call(this);this.history=new KTW.chatInsights.ChatHistory();
-  const badge=el('button','ktw-active-count');badge.type='button';badge.title='Unique users who sent a message in the last 5 minutes, observed by this extension. Not viewers or all connected users.';
+  const badge=el('button','ktw-active-count');badge.type='button';badge.title='Active chatters (last 5 minutes): unique message authors observed by this extension, not viewers or all connected users.';
   badge.setAttribute('aria-label',badge.title);
   const k=el('span','ktw-active-kick','K 0'),t=el('span','ktw-active-twitch','T 0');badge.append(k,t);
   const bar=root.querySelector('.ktw-bar'),spacer=bar?.querySelector('.ktw-spacer');if(spacer)bar.insertBefore(badge,spacer);else bar?.append(badge);

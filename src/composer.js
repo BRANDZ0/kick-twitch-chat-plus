@@ -10,7 +10,7 @@
  const rowBuilder=KTW.buildMessageRow;
  KTW.buildMessageRow=function(msg,settings){const row=rowBuilder(msg,settings);if(validId(msg.id)){const b=button('↩',()=>{const pane=row.closest('#ktw-pane');if(pane?.__ktw2) pane.__ktw2.reply(msg);});b.className='ktw2-reply-button';b.title=`Reply on ${title(msg.src)} to ${msg.user.name}`;b.setAttribute('aria-label',b.title);row.append(b);}return row;};
  const build=proto.build;
- proto.build=function(){const root=build.call(this),pane=this;let target=nativePlatform,channels={},reply=null,accounts={},bridgeState='checking',busy=false,revision=0,accountRevision=0,emoteRevision=0,expanded=false,collapsed=true,accountTimer=null,suppressed=new Set(),disposed=false,dock=null,nativeLayout=null;const drafts={kick:'',twitch:''};const selectedKick=new Map(),quick=el('div',null,'ktw2-quick-emotes'),quickLogic=KTW.quickEmotes;let entries=[],entriesPlatform=null,entriesChannel=null,quickHistory=[],quickScope='',quickRevision=0,loadingKey='',loadedKey='',saveChain=Promise.resolve(),accountKey='';quick.hidden=true;quick.setAttribute('aria-label','Frequently used emotes — click to send immediately');
+ proto.build=function(){const root=build.call(this),pane=this;let target=nativePlatform,channels={},reply=null,accounts={},bridgeState='checking',busy=false,revision=0,accountRevision=0,emoteRevision=0,expanded=false,collapsed=true,accountTimer=null,suppressed=new Set(),disposed=false,nativeLayout=null;const drafts={kick:'',twitch:''};const selectedKick=new Map(),quick=el('div',null,'ktw2-quick-emotes'),quickLogic=KTW.quickEmotes;let entries=[],entriesPlatform=null,entriesChannel=null,quickHistory=[],quickScope='',quickRevision=0,loadingKey='',loadedKey='',saveChain=Promise.resolve(),accountKey='';quick.hidden=true;quick.setAttribute('aria-label','Frequently used emotes — click to send immediately');
   const form=el('form',null,'ktw2-composer'),bar=el('div',null,'ktw2-tools'),selector=el('select'),input=el('textarea'),context=el('div',null,'ktw2-context'),status=el('div',null,'ktw2-status'),picker=el('div',null,'ktw2-picker'),search=el('input'),grid=el('div',null,'ktw2-emotes');
   for(const p of ['kick','twitch']){const o=el('option',title(p));o.value=p;selector.append(o);}selector.value=target;selector.setAttribute('aria-label','Message destination');
   input.rows=2;input.maxLength=2048;input.setAttribute('aria-label','Merged chat message');search.placeholder='Search emotes';search.setAttribute('aria-label','Search emotes');picker.hidden=true;picker.append(search,grid);
@@ -24,28 +24,18 @@
   function setCollapsed(value){if(busy)return;collapsed=Boolean(value);if(collapsed){picker.hidden=true;emoteRevision++;loadingKey='';}else{loadedKey='';}update();if(pane.following)pane.scrollToBottom(false);}
   const labels={checking:'Checking accounts…',unpaired:'Connect accounts to send across platforms.',offline:'Connect a platform account to send messages.',invalid:'Reconnect your account in Accounts.',ready:''};
   function restoreNative(){for(const n of suppressed)n.classList.remove('ktw2-native-suppressed');suppressed.clear();}
-  function undock(){
-   if(form.parentElement!==root)root.append(form);
-   dock?.remove();dock=null;nativeLayout=null;
-  }
   function syncNative(){
-   if(!root.isConnected||pane.native||root.hidden){restoreNative();undock();return;}
-   const host=pane.host;if(!host?.isConnected){restoreNative();undock();return;}
-   // Discover using the original native input even when its wrapper is already hidden.
+   // Never append to a fixed-height native column: it can clip the footer and interfere with scrolling.
+   if(!root.isConnected||pane.native||root.hidden||collapsed||editor.hidden){restoreNative();nativeLayout=null;return;}
+   const host=pane.host;
+   if(!host?.isConnected){restoreNative();nativeLayout=null;return;}
    const found=KTW.chatDock.locate(host,nativePlatform,nativeLayout);
-   if(!found){restoreNative();undock();return;}
+   if(!found){restoreNative();nativeLayout=null;return;}
    if(nativeLayout&&nativeLayout.input!==found.input)restoreNative();
    nativeLayout=found;
-   if(found.column){
-    if(!dock||dock.parentElement!==found.column){
-     const old=dock;dock=el('div',null,'ktw2-dock');dock.dataset.ktw='1';found.column.append(dock);dock.append(form);old?.remove();
-    }else if(found.column.lastElementChild!==dock)found.column.append(dock);
-   }else if(dock){undock();nativeLayout=found;}
-   // Only one input when the extension composer is actually usable.
-   if(collapsed||editor.hidden){restoreNative();return;}
    const next=new Set(KTW.chatDock.suppression(found,suppressed));
    for(const n of suppressed)if(!next.has(n))n.classList.remove('ktw2-native-suppressed');
-   for(const n of next)n.classList.add('ktw2-native-suppressed');
+   for(const n of next)if(!suppressed.has(n))n.classList.add('ktw2-native-suppressed');
    suppressed=next;
   }
   function update(){const p=target,connected=Boolean(accounts[p]);selector.value=p;selector.disabled=busy||Boolean(reply);cancel.disabled=busy;collapse.disabled=busy;input.disabled=busy;for(const b of quick.querySelectorAll('button'))b.disabled=busy;for(const b of grid.querySelectorAll('button'))b.disabled=busy;send.disabled=busy||Boolean(reply?.invalid)||!channels[p]||!connected||!input.value.trim();emoteButton.disabled=busy||!connected;send.textContent='Send';send.title='Send to '+title(p);input.placeholder='Message #'+(channels[p]||'unmapped')+' on '+title(p);context.replaceChildren();context.hidden=!reply;if(reply){context.append(el('span',reply.invalid?'Original message removed. Cancel reply or select another.':'Replying to @'+reply.user+' on '+title(p)+': '+reply.preview),cancel);}editor.hidden=!(connected&&(expanded||reply));composeToggle.hidden=!connected;composeToggle.textContent=editor.hidden?'Write':'Close';composeToggle.disabled=busy;accountsButton.textContent=connected?'Accounts':'Connect';accountsButton.title=connected?'Manage accounts':'Set up '+title(p)+' account';status.dataset.platform=p;form.dataset.platform=p;status.hidden=!status.textContent;body.hidden=collapsed;form.classList.toggle('ktw2-collapsed',collapsed);collapse.textContent=collapsed?'⌃':'⌄';collapse.title=collapsed?'Expand cross-platform chat controls':'Minimize cross-platform chat controls';collapse.setAttribute('aria-label',collapse.title);collapse.setAttribute('aria-expanded',String(!collapsed));syncNative();syncQuick();}
@@ -110,7 +100,7 @@
     invalidateReply(event){if(!reply||reply.platform!==event.src)return;const user=String(reply.user||'').toLowerCase();if(event.kind==='clear'||event.kind==='delete'&&String(event.messageId)===String(reply.id)||['ban','timeout'].includes(event.kind)&&(event.userId&&reply.userId&&String(event.userId)===String(reply.userId)||event.user&&String(event.user).toLowerCase()===user)){reply={...reply,invalid:true,preview:''};note('Original message removed. Cancel reply or select a new one.');update();}},
     setChannels(next){revision++;emoteRevision++;channels={...next};reply=null;expanded=false;collapsed=true;target=nativePlatform;drafts.kick=drafts.twitch='';selectedKick.clear();input.value='';picker.hidden=true;search.value='';resetEmotes();update();},
     mounted(){if(disposed)return;refreshAccounts();if(!accountTimer){accountTimer=setInterval(onFocus,30000);window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',onFocus);}},
-    detached(){accountRevision++;emoteRevision++;loadingKey='';loadedKey='';restoreNative();undock();clearInterval(accountTimer);accountTimer=null;window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onFocus);},
+    detached(){accountRevision++;emoteRevision++;loadingKey='';loadedKey='';restoreNative();nativeLayout=null;clearInterval(accountTimer);accountTimer=null;window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onFocus);},
     dispose(){disposed=true;revision++;emoteRevision++;this.detached();},
     nativeChanged(){syncNative();syncQuick();},
     syncNative

@@ -203,3 +203,7 @@ Username clicks open a platform-specific in-pane card with up to 100 recent mess
 ## 1.5.5 — Native-footer dock and single composer
 
 Mounts the extension composer in a separate flow-layout dock at the bottom of a confirmed native vertical chat column, after native footer controls, rather than at the bottom of the message list. Detects native input by explicit selector/placeholder and no longer requires a visible send button inside its wrapper. Suppression is limited to safe input frames, send controls and nearby emote strips; points/rewards remain untouched. Native inputs return when minimized, closed, disconnected or switched to native mode. Falls back to the original pane location if a safe column cannot be identified. Both platform layouts need live DOM verification.
+
+## 1.5.6 — Bounded chat footer and scroll stability
+
+Replaces the external native-column dock (which could be clipped in fixed-height Kick layouts) with a compact footer inside the existing bounded merged pane, immediately above the native footer. The status/settings and active chatter counts move to this protected bottom region; settings open upward. The list alone flexes and scrolls, with upward wheel input pausing live following immediately. Native input suppression remains scoped to an open usable composer; no native layout nodes are moved or appended to. Native mode retains its top toggle. This prioritizes reliable scroll and visible controls over placing the toolbar below the site's final footer. Live browser layout verification remains required.

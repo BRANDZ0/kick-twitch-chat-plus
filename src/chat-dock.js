@@ -19,7 +19,7 @@
    const candidates=[...p.querySelectorAll(specific[platform]||generic),...p.querySelectorAll(generic)];
    input=candidates.find(n=>{
     if(own(n)||host.contains(n)||!n.isConnected)return false;
-    if(previous?.input===n&&previous.column?.contains(n))return true;
+    if(previous?.input===n&&previous.scope?.contains(n))return true;
     const q=rect(n),hint=[n.getAttribute('placeholder'),n.getAttribute('data-placeholder'),n.getAttribute('aria-label')].join(' ');
     return q.width>=80&&q.height>0&&q.left>=h.left-20&&q.right<=h.right+20&&q.top>=h.top+40&&(n.matches(specific[platform]||generic)||/send a message|chat message/i.test(hint));
    });

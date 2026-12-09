@@ -1,55 +1,55 @@
 /* Small account strip when reading; full composer only when requested and signed in. */
-:is(#ktw-pane,.ktw2-dock) .ktw2-composer{flex:0 0 auto;padding:7px 8px;border-top:1px solid var(--ktw-border);background:var(--ktw-bg);display:flex;flex-direction:column;gap:5px;max-height:48%;overflow:auto;min-width:0}
+#ktw-pane .ktw2-composer{flex:0 0 auto;padding:7px 8px;border-top:1px solid var(--ktw-border);background:var(--ktw-bg);display:flex;flex-direction:column;gap:5px;max-height:48%;overflow:auto;min-width:0}
 #ktw-pane.ktw-native .ktw2-composer{display:none}
-:is(#ktw-pane,.ktw2-dock) .ktw2-tools{display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:0}
-:is(#ktw-pane,.ktw2-dock) .ktw2-composer button,:is(#ktw-pane,.ktw2-dock) .ktw2-composer select{appearance:auto;border:1px solid #41434e;border-radius:6px;padding:4px 7px;background:#202229;color:#eee;font:inherit;font-size:11px;line-height:1.4;cursor:pointer;max-width:100%}
-:is(#ktw-pane,.ktw2-dock) .ktw2-composer button:disabled{opacity:.48;cursor:not-allowed}
-:is(#ktw-pane,.ktw2-dock) .ktw2-composer select{font-weight:700;color:#cdb8ff}
-:is(#ktw-pane,.ktw2-dock) .ktw2-composer[data-platform=kick] select{color:#9bfa80}
-:is(#ktw-pane,.ktw2-dock) .ktw2-editor{display:flex;flex-direction:column;gap:5px;min-width:0}
-:is(#ktw-pane,.ktw2-dock) .ktw2-editor[hidden],:is(#ktw-pane,.ktw2-dock) .ktw2-composer [hidden]{display:none!important}
-:is(#ktw-pane,.ktw2-dock) .ktw2-input-row{display:flex;align-items:stretch;gap:5px;min-width:0}
-:is(#ktw-pane,.ktw2-dock) .ktw2-composer textarea,:is(#ktw-pane,.ktw2-dock) .ktw2-picker input{min-width:0;width:100%;box-sizing:border-box;resize:vertical;min-height:38px;border:1px solid #41434e;border-radius:6px;background:#171820;color:#fff;padding:6px;font:inherit}
-:is(#ktw-pane,.ktw2-dock) .ktw2-input-row textarea{flex:1}
-:is(#ktw-pane,.ktw2-dock) .ktw2-input-row button{flex:none;background:#9147ff;color:white;font-weight:700}
-:is(#ktw-pane,.ktw2-dock) .ktw2-composer[data-platform=kick] .ktw2-input-row button{background:#53fc18;color:#091208}
-:is(#ktw-pane,.ktw2-dock) .ktw2-context{font-size:11px;overflow-wrap:anywhere;color:#c9aefb;display:flex;justify-content:space-between;gap:5px}
-:is(#ktw-pane,.ktw2-dock) .ktw2-status{font-size:10.5px;line-height:1.35;overflow-wrap:anywhere;color:#b8bdca}
-:is(#ktw-pane,.ktw2-dock) .ktw2-status[data-platform=kick]{border-left:2px solid #53fc18;padding-left:5px}
-:is(#ktw-pane,.ktw2-dock) .ktw2-status[data-platform=twitch]{border-left:2px solid #9147ff;padding-left:5px}
-:is(#ktw-pane,.ktw2-dock) .ktw2-reply-button{position:absolute;right:5px;top:1px;z-index:1;opacity:0;pointer-events:none;border:1px solid #484953;border-radius:4px;background:#24262e;color:#ddd;font:inherit;font-size:14px;padding:1px 5px;cursor:pointer}
-:is(#ktw-pane,.ktw2-dock) .ktw-row:hover .ktw2-reply-button,:is(#ktw-pane,.ktw2-dock) .ktw2-reply-button:focus-visible{opacity:1;pointer-events:auto}
-:is(#ktw-pane,.ktw2-dock) .ktw2-emotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;max-height:110px;overflow:auto;margin-top:4px}
-:is(#ktw-pane,.ktw2-dock) .ktw2-emotes button{padding:2px;min-height:32px}:is(#ktw-pane,.ktw2-dock) .ktw2-emotes img{max-width:100%;height:28px;object-fit:contain}
+#ktw-pane .ktw2-tools{display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:0}
+#ktw-pane .ktw2-composer button,#ktw-pane .ktw2-composer select{appearance:auto;border:1px solid #41434e;border-radius:6px;padding:4px 7px;background:#202229;color:#eee;font:inherit;font-size:11px;line-height:1.4;cursor:pointer;max-width:100%}
+#ktw-pane .ktw2-composer button:disabled{opacity:.48;cursor:not-allowed}
+#ktw-pane .ktw2-composer select{font-weight:700;color:#cdb8ff}
+#ktw-pane .ktw2-composer[data-platform=kick] select{color:#9bfa80}
+#ktw-pane .ktw2-editor{display:flex;flex-direction:column;gap:5px;min-width:0}
+#ktw-pane .ktw2-editor[hidden],#ktw-pane .ktw2-composer [hidden]{display:none!important}
+#ktw-pane .ktw2-input-row{display:flex;align-items:stretch;gap:5px;min-width:0}
+#ktw-pane .ktw2-composer textarea,#ktw-pane .ktw2-picker input{min-width:0;width:100%;box-sizing:border-box;resize:vertical;min-height:38px;border:1px solid #41434e;border-radius:6px;background:#171820;color:#fff;padding:6px;font:inherit}
+#ktw-pane .ktw2-input-row textarea{flex:1}
+#ktw-pane .ktw2-input-row button{flex:none;background:#9147ff;color:white;font-weight:700}
+#ktw-pane .ktw2-composer[data-platform=kick] .ktw2-input-row button{background:#53fc18;color:#091208}
+#ktw-pane .ktw2-context{font-size:11px;overflow-wrap:anywhere;color:#c9aefb;display:flex;justify-content:space-between;gap:5px}
+#ktw-pane .ktw2-status{font-size:10.5px;line-height:1.35;overflow-wrap:anywhere;color:#b8bdca}
+#ktw-pane .ktw2-status[data-platform=kick]{border-left:2px solid #53fc18;padding-left:5px}
+#ktw-pane .ktw2-status[data-platform=twitch]{border-left:2px solid #9147ff;padding-left:5px}
+#ktw-pane .ktw2-reply-button{position:absolute;right:5px;top:1px;z-index:1;opacity:0;pointer-events:none;border:1px solid #484953;border-radius:4px;background:#24262e;color:#ddd;font:inherit;font-size:14px;padding:1px 5px;cursor:pointer}
+#ktw-pane .ktw-row:hover .ktw2-reply-button,#ktw-pane .ktw2-reply-button:focus-visible{opacity:1;pointer-events:auto}
+#ktw-pane .ktw2-emotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;max-height:110px;overflow:auto;margin-top:4px}
+#ktw-pane .ktw2-emotes button{padding:2px;min-height:32px}#ktw-pane .ktw2-emotes img{max-width:100%;height:28px;object-fit:contain}
 .ktw2-native-suppressed{display:none!important}
 
 /* Minimize only the extension's controls, leaving native chat intact. */
-:is(#ktw-pane,.ktw2-dock) .ktw2-composer-body{display:flex;flex-direction:column;gap:5px;min-width:0}
-:is(#ktw-pane,.ktw2-dock) .ktw2-tools{flex-wrap:nowrap;gap:4px;min-width:0}
-:is(#ktw-pane,.ktw2-dock) .ktw2-tools>select{min-width:0;max-width:88px}
-:is(#ktw-pane,.ktw2-dock) .ktw2-tools>.ktw2-collapse{margin-left:auto;flex:0 0 24px;padding:1px 3px;font-size:17px;line-height:1.2;border-color:transparent;background:transparent;color:#a9aebc}
-:is(#ktw-pane,.ktw2-dock) .ktw2-tools>.ktw2-collapse:hover{background:#2a2d35;color:white}
-:is(#ktw-pane,.ktw2-dock) .ktw2-collapsed-label{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#a9aebc}
-:is(#ktw-pane,.ktw2-dock) .ktw2-collapsed{padding:2px 7px;gap:0;overflow:hidden}
-:is(#ktw-pane,.ktw2-dock) .ktw2-collapsed .ktw2-tools>:not(.ktw2-collapse):not(.ktw2-collapsed-label){display:none!important}
-:is(#ktw-pane,.ktw2-dock) .ktw2-collapsed .ktw2-collapsed-label{display:block}
-:is(#ktw-pane,.ktw2-dock) .ktw2-collapsed .ktw2-composer-body{display:none!important}
+#ktw-pane .ktw2-composer-body{display:flex;flex-direction:column;gap:5px;min-width:0}
+#ktw-pane .ktw2-tools{flex-wrap:nowrap;gap:4px;min-width:0}
+#ktw-pane .ktw2-tools>select{min-width:0;max-width:88px}
+#ktw-pane .ktw2-tools>.ktw2-collapse{margin-left:auto;flex:0 0 24px;padding:1px 3px;font-size:17px;line-height:1.2;border-color:transparent;background:transparent;color:#a9aebc}
+#ktw-pane .ktw2-tools>.ktw2-collapse:hover{background:#2a2d35;color:white}
+#ktw-pane .ktw2-collapsed-label{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#a9aebc}
+#ktw-pane .ktw2-collapsed{padding:2px 7px;gap:0;overflow:hidden}
+#ktw-pane .ktw2-collapsed .ktw2-tools>:not(.ktw2-collapse):not(.ktw2-collapsed-label){display:none!important}
+#ktw-pane .ktw2-collapsed .ktw2-collapsed-label{display:block}
+#ktw-pane .ktw2-collapsed .ktw2-composer-body{display:none!important}
 
 /* Destination-specific quick emotes above the input; no unused spacer. */
-:is(#ktw-pane,.ktw2-dock) .ktw2-quick-emotes{display:flex;gap:4px;align-items:center;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:0;flex:0 0 auto}
-:is(#ktw-pane,.ktw2-dock) .ktw2-quick-emotes[hidden]{display:none!important}
-:is(#ktw-pane,.ktw2-dock) .ktw2-quick-emotes button{flex:0 0 28px;height:29px;padding:1px;border-color:transparent;background:transparent;display:flex;align-items:center;justify-content:center}
-:is(#ktw-pane,.ktw2-dock) .ktw2-quick-emotes button:hover{background:#30323b;border-color:#41434e}
-:is(#ktw-pane,.ktw2-dock) .ktw2-quick-emotes img{display:block;max-width:26px;height:25px;object-fit:contain}
+#ktw-pane .ktw2-quick-emotes{display:flex;gap:4px;align-items:center;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:0;flex:0 0 auto}
+#ktw-pane .ktw2-quick-emotes[hidden]{display:none!important}
+#ktw-pane .ktw2-quick-emotes button{flex:0 0 28px;height:29px;padding:1px;border-color:transparent;background:transparent;display:flex;align-items:center;justify-content:center}
+#ktw-pane .ktw2-quick-emotes button:hover{background:#30323b;border-color:#41434e}
+#ktw-pane .ktw2-quick-emotes img{display:block;max-width:26px;height:25px;object-fit:contain}
 
 /* The platform/account strip stays inside our pane below the editor and status. */
-:is(#ktw-pane,.ktw2-dock) .ktw2-tools{order:2;flex-wrap:wrap;flex:0 0 auto;border-top:1px solid var(--ktw-border);padding-top:5px}
-:is(#ktw-pane,.ktw2-dock) .ktw2-composer-body{order:1}
-:is(#ktw-pane,.ktw2-dock) .ktw2-collapsed .ktw2-tools{border-top:0;padding-top:0}
-:is(#ktw-pane,.ktw2-dock) .ktw2-quick-emotes button:disabled{cursor:wait;opacity:.45}
-:is(#ktw-pane,.ktw2-dock) .ktw2-tools>.ktw2-collapse{margin-left:auto}
+#ktw-pane .ktw2-tools{order:2;flex-wrap:wrap;flex:0 0 auto;border-top:1px solid var(--ktw-border);padding-top:5px}
+#ktw-pane .ktw2-composer-body{order:1}
+#ktw-pane .ktw2-collapsed .ktw2-tools{border-top:0;padding-top:0}
+#ktw-pane .ktw2-quick-emotes button:disabled{cursor:wait;opacity:.45}
+#ktw-pane .ktw2-tools>.ktw2-collapse{margin-left:auto}
 
-/* External footer participates in native column layout, never overlays points or rewards. */
-.ktw2-dock{--ktw-bg:#090b0f;--ktw-fg:#fff;--ktw-border:rgba(255,255,255,.09);flex:0 0 auto;min-width:0;width:100%;box-sizing:border-box;color:var(--ktw-fg);background:var(--ktw-bg);font:inherit;position:relative;z-index:1;max-height:min(42vh,310px);overflow:auto;order:2147483647}
-.ktw2-dock .ktw2-composer{max-height:none;width:100%;box-sizing:border-box;overflow:visible}
-.ktw2-dock .ktw2-composer.ktw2-collapsed{padding:2px 7px}
+
+/* The composer stays in the bounded merged viewport, not the native flex column. */
+#ktw-pane .ktw2-composer{order:4;flex:0 0 auto;max-height:40%;overflow:auto;overscroll-behavior:contain}
+#ktw-pane .ktw2-composer.ktw2-collapsed{max-height:none;min-height:26px;overflow:visible}

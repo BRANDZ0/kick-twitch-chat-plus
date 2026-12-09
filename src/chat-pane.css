@@ -631,3 +631,13 @@
 #ktw-pane .ktw-usercard-head,#ktw-pane .ktw-usercard-meta,#ktw-pane .ktw-insight-countline{display:flex;justify-content:space-between;align-items:center;gap:5px;overflow-wrap:anywhere}#ktw-pane .ktw-usercard-head strong{font-size:15px}#ktw-pane .ktw-usercard-meta,#ktw-pane .ktw-insight-note{color:#a9abb8;font-size:11px}#ktw-pane .ktw-insight-profile{color:#c5a8ff;white-space:nowrap}
 #ktw-pane .ktw-usercard-logs{min-height:0;overflow:auto;max-height:300px}#ktw-pane .ktw-usercard-log{padding:5px 0;border-top:1px solid #30323b;overflow-wrap:anywhere}#ktw-pane .ktw-insight-time{color:#9a9dac;font-size:10px;margin-right:6px}#ktw-pane .ktw-deleted-tag{color:#c19a9a;margin-right:5px}#ktw-pane .ktw-revealed{color:#d8b9b9;font-size:12px;padding:4px 3px;overflow-wrap:anywhere;white-space:pre-wrap}
 #ktw-pane .ktw-insight-button{appearance:none;border:1px solid #444650;border-radius:4px;background:#252730;color:#ddd;padding:2px 6px;font:inherit;font-size:10px;cursor:pointer;margin-left:4px}#ktw-pane .ktw-insight-button:hover{background:#393b45}
+
+/* A single bounded chat viewport. Header/status lives at the bottom in merged mode so pinned messages cannot cover it. */
+#ktw-pane:not(.ktw-native){overflow:hidden}
+#ktw-pane:not(.ktw-native) .ktw-list{order:1;flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y}
+#ktw-pane:not(.ktw-native) .ktw-jump{order:2}
+#ktw-pane:not(.ktw-native) .ktw-bar{order:3;flex:0 0 auto;min-height:30px;flex-wrap:wrap;gap:3px 5px;padding:3px 6px;border-top:1px solid var(--ktw-border);border-bottom:0;background:var(--ktw-bg);z-index:3}
+#ktw-pane:not(.ktw-native) .ktw-bar .ktw-menu{top:auto;bottom:calc(100% + 4px);max-height:min(70vh,360px);overflow:auto}
+#ktw-pane:not(.ktw-native) .ktw-bar .ktw-channel{max-width:65px}
+#ktw-pane .ktw-active-count{font-size:11px;gap:7px;min-height:22px}
+#ktw-pane .ktw-usercard{top:auto;bottom:65px;max-height:calc(100% - 78px);z-index:30}
