@@ -67,3 +67,6 @@
 #ktw-pane .ktw2-destination:disabled{cursor:default;opacity:.65}#ktw-pane .ktw-bar>.ktw2-collapse{flex:0 0 24px;font-size:17px;padding:0 2px;line-height:1.2;color:#a9aebc}
 #ktw-pane.ktw-native .ktw2-destination,#ktw-pane.ktw-native .ktw-bar>.ktw2-collapse{display:none}
 #ktw-pane .ktw2-context{align-items:flex-start}#ktw-pane .ktw2-context>span{min-width:0;flex:1;overflow-wrap:anywhere}#ktw-pane .ktw2-context>button{flex:none}
+
+/* Keep native Kick wrappers fully collapsed even if native/7TV utilities set display. */
+html body .ktw2-native-suppressed,html body #chat-input-wrapper.ktw2-native-suppressed,html body #quick-emotes-holder.ktw2-native-suppressed,html body #send-message-button.ktw2-native-suppressed,html body #chat-emotes-picker-panel.ktw2-native-suppressed{display:none!important}

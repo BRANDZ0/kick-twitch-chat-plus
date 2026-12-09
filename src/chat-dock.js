@@ -1,18 +1,41 @@
-// Mount only into a confirmed native chat column; never relocate native nodes.
+// Identify native input components inside the current chat column; never relocate native nodes.
 (() => {
  const KTW=window.KTW;
  const own=n=>!!n?.closest?.('#ktw-pane,.ktw2-dock');
  const rect=n=>n.getBoundingClientRect();
  const protectedSelector='[data-testid*="point" i],[data-testid*="reward" i],[data-testid*="prediction" i],[data-testid*="poll" i],[data-testid*="subscri" i],[data-a-target*="community-points" i],[data-a-target*="reward" i],[aria-label*="point" i],[aria-label*="reward" i],[aria-label*="prediction" i],[aria-label*="poll" i],[aria-label*="subscri" i],[title*="point" i],[title*="reward" i],[id*="channel-point" i],[class*="channel-point" i]';
- const specific={kick:'#chat-input,[data-testid="chat-input"],[data-placeholder="Send a message" i],[placeholder="Send a message" i],[aria-label="Send a message" i]',twitch:'[data-a-target="chat-input"],[data-test-selector="chat-input"],[data-placeholder="Send a message" i],[placeholder="Send a message" i],[aria-label="Send a message" i]'};
+ const kickWrapper='#chat-input-wrapper,.chat-input-wrapper,[data-testid="chat-input-wrapper"]';
+ const kickQuick='#quick-emotes-holder,.quick-emotes-holder,[data-testid="quick-emotes-holder"],[data-testid="quick-emotes"]';
+ const kickPicker='#chat-emotes-picker-panel';
+ const specific={kick:'#chat-input,#message-input,[data-testid="chat-input"],[data-placeholder="Send a message" i],[placeholder="Send a message" i],[aria-label="Send a message" i]',twitch:'[data-a-target="chat-input"],[data-test-selector="chat-input"],[data-placeholder="Send a message" i],[placeholder="Send a message" i],[aria-label="Send a message" i]'};
  const generic='textarea,[contenteditable="true"],[role="textbox"]';
  const sendSelector='#send-message-button,[data-testid="send-message-button"],[data-a-target="chat-send-button"],button[aria-label="Send message" i],button[aria-label="Send a message" i],button[title="Send message" i]';
  const emoteSelector='[data-testid*="quick-emote" i],[data-testid*="frequent-emote" i],[data-testid*="recent-emote" i],[id*="quick-emote" i],[class*="quick-emote" i],[class*="quickemote" i],[class*="emote-holder" i],[class*="emote-shortcut" i],[aria-label*="frequent emote" i],[aria-label*="recent emote" i]';
  const safe=n=>!n.matches(protectedSelector)&&!n.querySelector(protectedSelector);
  function fit(a,b){return a.width>=100&&Math.abs(a.left-b.left)<=55&&Math.abs(a.right-b.right)<=55;}
  function branch(node,parent){let n=node;while(n&&n.parentElement!==parent)n=n.parentElement;return n;}
+ function knownKick(host,previous){
+  // Exact selectors take precedence over geometry and label heuristics, including after display:none.
+  const room=host.closest('#channel-chatroom');
+  const h=rect(host);
+  for(let scope=host.parentElement,i=0;scope&&scope!==document.body&&i<10;scope=scope.parentElement,i++){
+   if(room&&!room.contains(scope))break;
+   const b=rect(scope);
+   if(!room&&(b.width>h.width+100||b.height>window.innerHeight+120))break;
+   const wrappers=[...scope.querySelectorAll(kickWrapper)].filter(n=>!own(n)&&!n.contains(host)&&!host.contains(n));
+   const wrapper=wrappers.find(n=>n===previous?.wrapper)||wrappers.find(n=>{const r=rect(n);return room?true:r.width>0&&r.right>=h.left&&r.left<=h.right&&r.top>=h.top;});
+   if(!wrapper)continue;
+   const input=wrapper.querySelector(specific.kick)||wrapper.querySelector(generic)||wrapper;
+   // Use the verified chatroom when available, otherwise extend only along the narrow footer branch.
+   let boundary=room||scope;
+   if(!room){for(let q=scope.parentElement,j=0;q&&q!==document.body&&j<2;q=q.parentElement,j++){const r=rect(q);if(r.width>h.width+100||r.height>window.innerHeight+120)break;boundary=q;}}
+   return {input,wrapper,scope:boundary,column:null,host,platform:'kick'};
+  }
+  return null;
+ }
  function locate(host,platform,previous=null){
   if(!host?.isConnected)return null;const h=rect(host);if(h.width<100)return null;
+  if(platform==='kick'){const known=knownKick(host,previous);if(known)return known;}
   let input=null,scope=null;
   for(let p=host.parentElement,i=0;p&&p!==document.body&&i<9;p=p.parentElement,i++){
    const b=rect(p);if(!fit(b,h)||b.height>window.innerHeight+120)break;
@@ -37,7 +60,26 @@
  function suppression(layout,already=new Set()){
   if(!layout?.input?.isConnected)return [];
   const {input,scope,host}=layout,result=new Set();
-  const add=n=>{if(n&&n!==scope&&!own(n)&&!n.contains(host)&&safe(n))result.add(n);};
+  const add=n=>{if(n&&n!==scope&&scope.contains(n)&&!own(n)&&!n.contains(host)&&!host.contains(n)&&safe(n))result.add(n);};
+  if(layout.platform==='kick'){
+   const wrapper=layout.wrapper;
+   if(wrapper&&safe(wrapper))add(wrapper);
+   // These are independent siblings on Kick. Do not hide their shared parent (rewards/settings live there too).
+   for(const n of scope.querySelectorAll(kickQuick+','+kickPicker+','+sendSelector))add(n);
+   // Exact wrapper is the primary target; still find image-only quick bars from 7TV or other providers nearby.
+   if(wrapper&&result.has(wrapper)){
+    for(let q=wrapper.parentElement,i=0;q&&i<4;q=q.parentElement,i++){
+     for(const n of q.children){
+      if(n.contains(wrapper)||n.contains(host)||host.contains(n)||own(n)||!safe(n)||n.querySelector(generic))continue;
+      const b=rect(n),imgs=[...n.querySelectorAll('img')];
+      if(b.height>=12&&b.height<=95&&imgs.length>=2&&n.textContent.trim().length<=12&&imgs.every(img=>/\/emotes?\/|cdn\.7tv\.app|static-cdn\.jtvnw\.net\/emoticons|cdn\.betterttv\.net\/emote|cdn\.frankerfacez\.com\/emote/i.test(img.getAttribute('src')||'')))add(n);
+     }
+     if(q===scope)break;
+    }
+    for(const n of already)if(n.isConnected&&scope.contains(n)&&safe(n))add(n);
+    return [...result];
+   }
+  }
   // Find the narrow input frame (including picker icons) without requiring a send button:
   // Kick hides that button when the draft is empty.
   const inputRect=rect(input),baseWidth=rect(host).width;
@@ -58,8 +100,7 @@
    for(const n of near.querySelectorAll(emoteSelector)){const b=rect(n);if(b.height<=100)add(n);}
   }
   // A quick emote row may be a sibling of the input frame or one level higher.
-  for(let p=frame.parentElement,i=0;p&&p!==scope&&i<3;p=p.parentElement,i++){
-   if(p.contains(host))break;
+  for(let p=frame.parentElement,i=0;p&&i<3;p=p.parentElement,i++){
    for(const n of p.children){
     if(n.contains(input)||n.contains(host)||own(n)||!safe(n)||n.querySelector(generic))continue;
     const b=rect(n),imgs=[...n.querySelectorAll('img')];
@@ -67,6 +108,7 @@
     if(imgs.every(img=>/\/emotes?\/|cdn\.7tv\.app|static-cdn\.jtvnw\.net\/emoticons/i.test(img.getAttribute('src')||'')))add(n);
    }
    for(const n of p.querySelectorAll(sendSelector)){const b=rect(n);if(b.height<=70)add(n);}
+   if(p===scope)break;
   }
   // Keep suppression stable across repeated DOM scans of already hidden nodes.
   for(const n of already)if(n.isConnected&&scope.contains(n)&&safe(n))add(n);

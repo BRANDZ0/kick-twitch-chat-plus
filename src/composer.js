@@ -30,12 +30,12 @@
   function restoreNative(){for(const n of suppressed)n.classList.remove('ktw2-native-suppressed');suppressed.clear();}
   function syncNative(){
    // Never append to a fixed-height native column: it can clip the footer and interfere with scrolling.
-   if(!root.isConnected||pane.native||root.hidden||collapsed||editor.hidden){restoreNative();nativeLayout=null;return;}
+   if(!root.isConnected||pane.native||root.hidden||collapsed||editor.hidden||!accounts[target]||!channels[target]){restoreNative();nativeLayout=null;return;}
    const host=pane.host;
    if(!host?.isConnected){restoreNative();nativeLayout=null;return;}
    const found=KTW.chatDock.locate(host,nativePlatform,nativeLayout);
    if(!found){restoreNative();nativeLayout=null;return;}
-   if(nativeLayout&&nativeLayout.input!==found.input)restoreNative();
+   if(nativeLayout&&nativeLayout.scope!==found.scope)restoreNative();
    nativeLayout=found;
    const next=new Set(KTW.chatDock.suppression(found,suppressed));
    for(const n of suppressed)if(!next.has(n))n.classList.remove('ktw2-native-suppressed');
