@@ -9,10 +9,11 @@
  const build=proto.build;
  proto.build=function(){
   const root=build.call(this);this.history=new KTW.chatInsights.ChatHistory();
-  const badge=el('button','ktw-active-count');badge.type='button';badge.title='Active chatters (last 5 minutes): unique message authors observed by this extension, not viewers or all connected users.';
+  const badge=el('button','ktw-stream-active-count');badge.type='button';badge.title='Active chatters (last 5 minutes): unique message authors observed by this extension, not viewers or all connected users.';
   badge.setAttribute('aria-label',badge.title);
-  const k=el('span','ktw-active-kick','K 0'),t=el('span','ktw-active-twitch','T 0');badge.append(k,t);
-  const bar=root.querySelector('.ktw-bar'),spacer=bar?.querySelector('.ktw-spacer');if(spacer)bar.insertBefore(badge,spacer);else bar?.append(badge);
+  const k=el('span','ktw-active-kick','Kick —'),t=el('span','ktw-active-twitch','Twitch —');badge.append(el('span','ktw-active-label','Active 5m'),k,t);
+  const site=location.hostname.endsWith('kick.com')?'kick':'twitch';badge.dataset.site=site;
+  this.syncActivePlacement=()=>KTW.activeCountPlacement.mount(badge,site,root.isConnected&&!root.hidden&&!this.native);
   this.countNodes={k,t};this.countButton=badge;
   const card=el('section','ktw-usercard');card.hidden=true;card.setAttribute('role','dialog');card.setAttribute('aria-label','Chat user details');
   root.append(card);this.userCard=card;this.insightMode=null;this.insightTrigger=null;
@@ -25,7 +26,8 @@
   });
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden){e.stopPropagation();this.closeInsights();}});
   this.insightOutside=e=>{if(!card.hidden&&!card.contains(e.target)&&!badge.contains(e.target)&&!e.target.closest?.('#ktw-pane .ktw-user'))this.closeInsights(false);};
-  this.updateInsightCounts=()=>{const c=this.history.counts();k.textContent='K '+c.kick.toLocaleString();t.textContent='T '+c.twitch.toLocaleString();};
+  this.activeSnapshot=()=>{const c=this.history.counts();return Object.fromEntries(['kick','twitch'].map(p=>{const state=root.querySelector('.ktw-status[data-who="'+p+'"]')?.dataset.state;return [p,state==='live'?c[p]:null];}));};
+  this.updateInsightCounts=()=>{const c=this.activeSnapshot();const value=p=>c[p]===null?'—':c[p].toLocaleString();for(const [n,p] of [[k,'kick'],[t,'twitch']]){const next=platform(p)+' '+value(p);if(n.textContent!==next)n.textContent=next;}const label='Active chatters in the last 5 minutes: Kick '+value('kick')+', Twitch '+value('twitch')+'. Dash means feed not live. Observed message authors, not viewers.';if(badge.title!==label){badge.title=label;badge.setAttribute('aria-label',label);}};
   return root;
  };
  proto.closeInsights=function(focus=true){if(!this.userCard)return;this.userCard.hidden=true;this.userCard.replaceChildren();this.insightMode=null;if(focus&&this.insightTrigger?.isConnected)this.insightTrigger.focus();this.insightTrigger=null;};
@@ -35,8 +37,8 @@
   card.replaceChildren();card.hidden=false;
   const head=el('div','ktw-usercard-head'),title=el('strong','',mode.type==='counts'?'Active chatters':mode.user.name);head.append(title,button('×',()=>this.closeInsights()));card.append(head);
   if(mode.type==='counts'){
-   const c=this.history.counts();card.append(el('div','ktw-insight-note','Unique people observed sending messages in the past 5 minutes. Counts are estimates from the loaded chat feeds, not viewer counts.'));
-   for(const p of ['kick','twitch']){const r=el('div','ktw-insight-countline');r.append(el('span','',platform(p)),el('strong','',c[p].toLocaleString()));card.append(r);}return;
+   const c=this.activeSnapshot();card.append(el('div','ktw-insight-note','Unique people observed sending messages in the past 5 minutes. Counts are estimates from the loaded chat feeds, not viewer counts. A dash indicates an unavailable feed.'));
+   for(const p of ['kick','twitch']){const r=el('div','ktw-insight-countline');r.append(el('span','',platform(p)),el('strong','',c[p]===null?'—':c[p].toLocaleString()));card.append(r);}return;
   }
   const meta=el('div','ktw-usercard-meta',platform(mode.src)+' · Current channel only');
   const link=el('a','ktw-insight-profile','Open profile');link.target='_blank';link.rel='noopener noreferrer';link.href=(mode.src==='kick'?'https://kick.com/':'https://www.twitch.tv/')+encodeURIComponent(mode.user.login||mode.user.slug||mode.user.name);meta.append(link);card.append(meta);
@@ -60,8 +62,8 @@
   const toggle=button('Show',()=>{const body=main.querySelector('.ktw-revealed');if(body){body.remove();toggle.textContent='Show';return;}const latest=this.history.get(entry.src,entry.messageId);if(!latest?.deleted){toggle.remove();return;}main.append(el('div','ktw-revealed',latest.user.name+': '+textFor(latest)));toggle.textContent='Hide';});
   toggle.title='Reveal a message already received locally before it was deleted';main.append(toggle);return row;
  };
- const mount=proto.mount;proto.mount=function(host){const ok=mount.call(this,host);if(ok&&!this.insightTimer){this.insightTimer=setInterval(()=>this.refreshInsights(),15000);document.addEventListener('click',this.insightOutside);}return ok;};
- const detach=proto.detach;proto.detach=function(){clearInterval(this.insightTimer);this.insightTimer=null;document.removeEventListener('click',this.insightOutside);this.closeInsights(false);return detach.call(this);};
+ const mount=proto.mount;proto.mount=function(host){const ok=mount.call(this,host);if(ok){this.syncActivePlacement?.();if(!this.insightTimer){this.updateInsightCounts?.();this.insightTimer=setInterval(()=>this.refreshInsights(),5000);this.placementTimer=setInterval(()=>this.syncActivePlacement?.(),2000);document.addEventListener('click',this.insightOutside);}}return ok;};
+ const detach=proto.detach;proto.detach=function(){clearInterval(this.insightTimer);clearInterval(this.placementTimer);this.insightTimer=null;this.placementTimer=null;this.countButton?.remove();document.removeEventListener('click',this.insightOutside);this.closeInsights(false);return detach.call(this);};
  const reset=proto.reset;proto.reset=function(){this.history=new KTW.chatInsights.ChatHistory();this.closeInsights(false);reset.call(this);this.updateInsightCounts?.();};
- const native=proto.setNativeMode;proto.setNativeMode=function(value){this.closeInsights(false);return native.call(this,value);};
+ const native=proto.setNativeMode;proto.setNativeMode=function(value){this.closeInsights(false);const result=native.call(this,value);this.syncActivePlacement?.();return result;};
 })();

@@ -43,6 +43,8 @@ jobs:
         run: node --test tests/chat-insights.test.mjs
       - name: Test native chat dock and reward preservation
         run: node --test tests/chat-dock.test.mjs
+      - name: Test native viewer-count placement
+        run: node --test tests/active-count-placement.test.mjs
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail

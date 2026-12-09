@@ -641,3 +641,7 @@
 #ktw-pane:not(.ktw-native) .ktw-bar .ktw-channel{max-width:65px}
 #ktw-pane .ktw-active-count{font-size:11px;gap:7px;min-height:22px}
 #ktw-pane .ktw-usercard{top:auto;bottom:65px;max-height:calc(100% - 78px);z-index:30}
+
+/* Separate, compact native-metadata metric; no chat space or native viewer text is changed. */
+.ktw-stream-active-count{display:inline-flex!important;vertical-align:middle;align-items:center;gap:6px;flex:0 0 auto;max-width:100%;white-space:nowrap;box-sizing:border-box;border:1px solid rgba(160,160,170,.28);border-radius:5px;margin-inline-start:7px;padding:2px 6px;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:600;line-height:1.4;cursor:pointer;font-variant-numeric:tabular-nums}
+.ktw-stream-active-count .ktw-active-label{opacity:.78;font-weight:500}.ktw-stream-active-count .ktw-active-kick{color:#53c72e}.ktw-stream-active-count .ktw-active-twitch{color:#a970ff}.ktw-stream-active-count:hover,.ktw-stream-active-count:focus-visible{border-color:currentColor;outline-offset:2px}
