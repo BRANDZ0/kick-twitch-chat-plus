@@ -1,3 +1,4 @@
+importScripts('bridge-worker.js');
 // Service worker: resolves Twitch's global badge images (set/version -> CDN URL)
 // because content scripts cannot make cross-origin requests to the GQL endpoint.
 // Channel-specific badges (subscriber/founder/...) have per-channel artwork that

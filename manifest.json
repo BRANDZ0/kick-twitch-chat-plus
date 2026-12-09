@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Kick + Twitch Chat",
-  "version": "1.2.0",
-  "description": "Merge Twitch chat into Kick chat and Kick chat into Twitch chat, with source icons, 7TV emotes, badges and theme settings.",
+  "name": "Kick + Twitch Chat Plus",
+  "version": "1.3.0",
+  "description": "Private prototype for merged Kick and Twitch chat, two-way messaging, replies and emotes.",
   "permissions": [
     "storage"
   ],
@@ -10,7 +10,8 @@
     "https://gql.twitch.tv/*",
     "https://7tv.io/*",
     "https://kick.com/*",
-    "https://web.kick.com/*"
+    "https://web.kick.com/*",
+    "http://127.0.0.1:18743/*"
   ],
   "background": {
     "service_worker": "src/background.js"
@@ -28,10 +29,12 @@
         "src/seventv.js",
         "src/render.js",
         "src/chat-pane.js",
+        "src/composer.js",
         "src/main.js"
       ],
       "css": [
-        "src/chat-pane.css"
+        "src/chat-pane.css",
+        "src/composer.css"
       ],
       "run_at": "document_idle"
     },
@@ -46,10 +49,12 @@
         "src/seventv.js",
         "src/render.js",
         "src/chat-pane.js",
+        "src/composer.js",
         "src/twitch-main.js"
       ],
       "css": [
-        "src/chat-pane.css"
+        "src/chat-pane.css",
+        "src/composer.css"
       ],
       "run_at": "document_idle"
     }
@@ -69,5 +74,6 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  }
+  },
+  "options_page": "ktw2-options.html"
 }

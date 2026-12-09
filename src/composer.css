@@ -1,0 +1,15 @@
+#ktw-pane .ktw2-composer{flex:0 0 auto;padding:7px;border-top:1px solid var(--ktw-border);background:var(--ktw-bg);display:flex;flex-direction:column;gap:5px;max-height:45%;overflow:auto;position:relative}
+#ktw-pane.ktw-native .ktw2-composer{display:none}
+#ktw-pane .ktw2-tools{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+#ktw-pane .ktw2-composer button,#ktw-pane .ktw2-composer select,#ktw-pane .ktw2-reply-button{border:1px solid #444650;border-radius:4px;padding:3px 6px;background:#25262e;color:#fff;font:inherit;cursor:pointer}
+#ktw-pane .ktw2-composer button:disabled{opacity:.45;cursor:not-allowed}
+#ktw-pane .ktw2-composer textarea,#ktw-pane .ktw2-picker input{width:100%;box-sizing:border-box;resize:vertical;min-height:32px;border:1px solid #444650;border-radius:4px;background:#171820;color:#fff;padding:6px;font:inherit}
+#ktw-pane .ktw2-context{font-size:11px;overflow-wrap:anywhere;color:#c9aefb;display:flex;justify-content:space-between;gap:5px}
+#ktw-pane .ktw2-context[hidden],#ktw-pane .ktw2-picker[hidden]{display:none}
+#ktw-pane .ktw2-status{font-size:11px;overflow-wrap:anywhere;color:#c8cad2}
+#ktw-pane .ktw2-status[data-platform=kick]{border-left:2px solid #53fc18;padding-left:5px}
+#ktw-pane .ktw2-status[data-platform=twitch]{border-left:2px solid #9147ff;padding-left:5px}
+#ktw-pane .ktw2-reply-button{flex:0 0 auto;align-self:flex-start;opacity:.1;margin-left:auto}
+#ktw-pane .ktw-row:hover .ktw2-reply-button,#ktw-pane .ktw2-reply-button:focus-visible{opacity:1}
+#ktw-pane .ktw2-emotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;max-height:110px;overflow:auto;margin-top:4px}
+#ktw-pane .ktw2-emotes button{padding:2px;min-height:32px}#ktw-pane .ktw2-emotes img{max-width:100%;height:28px;object-fit:contain}
