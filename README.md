@@ -183,3 +183,7 @@ Uses explicit form-encoded request bodies and JSON negotiation for Kick OAuth, s
 ## 1.5.0 — Cleaner composer and platform-aware quick emotes
 
 Adds up to eight frequently used or suggested emotes above the message box, ranked independently by platform and channel. Usage is counted only after successful sends; no message text is persisted. The picker and shortcuts reset on destination changes, and identified native Kick composer/emote strips are suppressed while the extension editor is open and restored when it closes. Timestamps default to off; the existing setting still enables them. Existing account authentication is unchanged. Native DOM compatibility requires live verification.
+
+## 1.5.1 — Bottom controls and one-click emote replies
+
+Moves the platform/account controls below the composer and status inside the merged chat pane. Native Twitch controls remain untouched; on Kick only identified text input/send and emote strips are suppressed when possible, never a containing native composer or known reward controls. The quick emote row sends an individual emote immediately to the current channel or locked reply, preserving unsent text; the full picker inserts into the draft. Successful sends update scoped usage. Native emotes are prioritized when usage is equal. Live layout and platform-specific emote entitlement still need verification.
