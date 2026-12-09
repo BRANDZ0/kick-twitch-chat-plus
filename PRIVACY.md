@@ -1,48 +1,33 @@
-# Privacy Policy
+# Privacy policy — Kick + Twitch Chat Plus
 
-**Kick + Twitch Chat** (Chrome extension)
+Publisher: BRANDZ0  
+Last updated: December 9, 2026
 
-Last updated: October 25, 2026
+## Purpose
 
-Kick + Twitch Chat shows Kick and Twitch chat together in one feed on kick.com and twitch.tv. It does not collect, sell or share personal data. It has no developer-run server and no analytics.
+Kick + Twitch Chat Plus combines live chat from Kick and Twitch and supports optional authorized messages and replies. Reading merged chat does not require connecting an account. Sending requires the separate local companion and user authorization.
 
-## What is stored
+## Data handled and purpose
 
-The extension saves only these items in your browser:
+- Platform usernames, account and channel identifiers, badges, chat messages, reply metadata and emotes are processed to display chat and route messages correctly. The extension reads the current channel URL on supported streaming sites to identify the channel; it does not maintain a browsing history.
+- When users choose to send, their message and optional parent message ID are transmitted to the local companion and the selected platform. The platform may retain or publicly display the message under its own policies.
+- The extension stores display preferences and channel mappings in Chrome sync storage; if Chrome Sync is enabled, these settings can sync through Google. Public badge and emote caches are stored locally. Chat rows and unsent drafts are held in page memory, not intentionally stored in a persistent chat archive.
+- A temporary pairing key is stored in extension session storage. The optional companion keeps OAuth tokens and connected account identity in process memory. Developer application credentials supplied by the user reside in the companion's local configuration file until the user deletes it. Authorization takes place on official platform login pages. The extension does not request platform passwords.
 
-- **Settings**, in `chrome.storage.sync`: the on/off switch, display options (timestamps, badges, tints, color bar, Kick icon) and any Kick/Twitch channel mappings you set. If Chrome Sync is turned on, Chrome syncs these settings between your signed-in browsers.
-- **Caches of public data**, in `chrome.storage.local`: Twitch's global badge list (refreshed every 24 hours) and 7TV emote sets (refreshed every hour, at most 30 sets).
+## Network requests and sharing
 
-Chat messages are shown on the page and are never saved. Uninstalling the extension removes its stored data from your browser.
+The extension communicates with Kick and Twitch APIs, chat services, their image CDNs, Kick's realtime/Pusher services, and 7TV APIs/CDNs to obtain channel metadata, chat messages, emotes and badges. These services can receive channel identifiers, normal network metadata such as IP addresses, and data needed to perform the requested functionality. Some Kick requests may include existing Kick session cookies automatically through the browser; the extension does not intentionally read or store those cookies.
 
-## Network requests
+For sending, the extension communicates with the companion at http://127.0.0.1:18743, on the user's own computer. The companion exchanges OAuth credentials and submits messages to the official Kick or Twitch APIs over HTTPS. No developer-operated remote chat relay or analytics service is included in the current implementation.
 
-To show chat, the extension connects directly from your browser to these services:
+Third-party services handle requests according to their own privacy policies. The publisher does not sell user data, use it for advertising, or use it for creditworthiness or lending purposes. Data is used for the extension's stated purpose and necessary operation, consistent with the Chrome Web Store User Data Policy and Limited Use requirements.
 
-| Service | Used for |
-| --- | --- |
-| kick.com, web.kick.com | Public channel info, live chat connection details, recent public chat history |
-| Kick realtime servers, Pusher (`ws-*.pusher.com`) | Live Kick chat |
-| irc-ws.chat.twitch.tv | Live Twitch chat, read-only with an anonymous guest login |
-| gql.twitch.tv | Twitch's public global badge list |
-| 7tv.io, cdn.7tv.app | 7TV emote sets and images |
-| Kick and Twitch image servers | Emote and badge images |
+## Retention and user controls
 
-These requests contain only what is needed to fetch public data, such as a channel name or ID. As with any web request, these services can see your IP address and browser information, and their own privacy policies apply.
+Closing or navigating away from a stream clears its in-memory chat and drafts. Restarting the companion clears its in-memory tokens and requires reconnecting. Disconnect in Accounts to forget a local session, and revoke the application's access in platform account settings if desired. Browser settings and caches can be removed by clearing extension data or uninstalling it; synced settings are subject to Chrome Sync controls. Delete the companion's local configuration file when it is no longer needed.
 
-On kick.com, the extension calls Kick's API from the page the same way the site does, so your browser may attach its existing Kick cookies to those requests. The extension never reads or stores those cookies.
+## Changes and contact
 
-## What the extension does not do
+This policy will be updated before changes to data handling are released. Contact the publisher using the support contact on the Chrome Web Store listing once it is available.
 
-- It does not ask for or use any account, login or OAuth token.
-- It does not send chat messages. You post in each site's own chat box.
-- It does not track you, show ads or use analytics.
-- It does not sell data, share it with third parties or use it for anything except showing chat.
-
-## Changes
-
-Changes to this policy will be published in this file with a new date.
-
-## Contact
-
-Open an issue at <https://github.com/abilliontokens/kick-twitch-chat/issues>.
+This policy describes the current experimental extension and companion. Live integration testing and release review are still pending.
