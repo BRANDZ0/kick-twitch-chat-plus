@@ -346,7 +346,7 @@
 
   function startObservers() {
     observer = new MutationObserver((records) => {
-      if (records.some(r => !r.target.closest?.("#ktw-pane"))) queueMount();
+      if (records.some(r => !r.target.closest?.("#ktw-pane,.ktw2-dock"))) queueMount();
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
     setInterval(() => {

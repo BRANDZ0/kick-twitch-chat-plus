@@ -41,6 +41,8 @@ jobs:
         run: node --test tests/chat-events.test.mjs
       - name: Test local chat insights
         run: node --test tests/chat-insights.test.mjs
+      - name: Test native chat dock and reward preservation
+        run: node --test tests/chat-dock.test.mjs
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail

@@ -199,3 +199,7 @@ Normalizes Twitch IRC CLEARMSG, CLEARCHAT and USERNOTICE and Kick public realtim
 ## 1.5.4 — User cards, local deletion reveal and observed active chatters
 
 Username clicks open a platform-specific in-pane card with up to 100 recent messages drawn from a bounded 2,500-message per-pane memory buffer. Individual deleted messages previously observed can be revealed manually; bans/timeouts/clears discard relevant cached history. No remote deleted content is requested. Counts show unique observed message authors in a rolling five-minute window, not connected users or viewers. Inspired by Chatterino user cards and chatter counts, with original implementation. Twitch's full chatters endpoint requires moderator authorization; no new scopes or network endpoints. User-card layout requires live verification.
+
+## 1.5.5 — Native-footer dock and single composer
+
+Mounts the extension composer in a separate flow-layout dock at the bottom of a confirmed native vertical chat column, after native footer controls, rather than at the bottom of the message list. Detects native input by explicit selector/placeholder and no longer requires a visible send button inside its wrapper. Suppression is limited to safe input frames, send controls and nearby emote strips; points/rewards remain untouched. Native inputs return when minimized, closed, disconnected or switched to native mode. Falls back to the original pane location if a safe column cannot be identified. Both platform layouts need live DOM verification.

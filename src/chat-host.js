@@ -2,7 +2,7 @@
 (() => {
   const KTW=window.KTW;
   const selectors={twitch:[".seventv-chat-list","seventv-chat-list","[data-a-target='chat-scroller']",".chat-scrollable-area__message-container","[data-test-selector='chat-scrollable-area__message-container']"],kick:["#chatroom-messages"]};
-  const inputSelector=":is(textarea,input[type=text],[contenteditable=true],[role=textbox],[data-a-target='chat-input']):not(#ktw-pane *)";
+  const inputSelector=":is(textarea,input[type=text],[contenteditable=true],[role=textbox],[data-a-target='chat-input']):not(#ktw-pane *, .ktw2-dock *)";
   function visible(node){if(!node?.isConnected||node.closest("#ktw-pane"))return false;const r=node.getBoundingClientRect(),s=getComputedStyle(node);return r.width>=100&&r.height>=60&&node.getClientRects().length>0&&s.visibility!=="hidden"&&s.display!=="none";}
   function scrolls(node){return /^(auto|scroll|overlay)$/.test(getComputedStyle(node).overflowY);}
   function safeParent(node){const a=node.getBoundingClientRect();let p=node.parentElement;for(let i=0;p&&i<3;i++,p=p.parentElement){if(!visible(p)||p===document.body||p.querySelector(inputSelector))return null;const b=p.getBoundingClientRect();if(b.width>a.width+90||b.height>a.height+110||b.height<a.height*.85)return null;if(!scrolls(p))return p;}return null;}
