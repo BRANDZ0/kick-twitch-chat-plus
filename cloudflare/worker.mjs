@@ -1,7 +1,7 @@
 // Deploy as a Cloudflare Worker. Secrets are injected by Cloudflare, never bundled.
 const ORIGIN = 'chrome-extension://anhfaolnigjnmabfkjejpeppicjpobkp';
 const REDIRECT = 'https://anhfaolnigjnmabfkjejpeppicjpobkp.chromiumapp.org/kick';
-const CLIENT_ID = '01M9E1D8H8WD59KKHQVHENN01';
+const CLIENT_ID = '01M9E1D8H8WD59KKHQHVHENN01';
 const TOKEN_URL = 'https://id.kick.com/oauth/token';
 const valid = (x, max) => typeof x === 'string' && x.length > 0 && x.length <= max && !/[\x00-\x20\x7f]/.test(x);
 function json(body, status=200, cors=false) {

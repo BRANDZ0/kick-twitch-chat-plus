@@ -171,3 +171,7 @@ Both account buttons now use official OAuth. Kick's token exchange Worker must b
 ## 1.4.7 — Kick authorization in a normal browser tab
 
 Kick now uses a tab-scoped, temporary declarative redirect to an extension-local callback instead of the Chrome Identity popup. The registered Kick callback and deployed token exchange remain unchanged. Twitch authorization is unchanged. This avoids the reported rendering problem in the special popup; a live browser test is required.
+
+## 1.4.8 — Correct Kick application identifier
+
+Corrects the public Kick application ID against the developer dashboard. The hosted Worker and browser must both use the corrected ID. The previous typo caused Kick's authorization page to reject the application before token exchange. Live testing is required.

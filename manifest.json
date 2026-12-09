@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Kick + Twitch Chat Plus",
-  "version": "1.4.7",
+  "version": "1.4.8",
   "description": "Merge Kick and Twitch live chats with emotes, channel mapping and optional cross-platform messaging.",
   "permissions": [
     "storage",

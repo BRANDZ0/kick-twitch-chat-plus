@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import worker from './worker.mjs';
-const origin='chrome-extension://anhfaolnigjnmabfkjejpeppicjpobkp',env={KICK_CLIENT_ID:'01M9E1D8H8WD59KKHQVHENN01',KICK_CLIENT_SECRET:'fake-test-only'},base='https://test.invalid';
+const origin='chrome-extension://anhfaolnigjnmabfkjejpeppicjpobkp',env={KICK_CLIENT_ID:'01M9E1D8H8WD59KKHQHVHENN01',KICK_CLIENT_SECRET:'fake-test-only'},base='https://test.invalid';
 function req(body,o=origin){return new Request(base+'/token',{method:'POST',headers:{Origin:o,'Content-Type':'application/json'},body:JSON.stringify(body)});}
 test('foreign origin denied',async()=>assert.equal((await worker.fetch(req({grant_type:'refresh_token',refresh_token:'abc'},'https://example.org'),env)).status,403));
 test('app credentials grant rejected',async()=>assert.equal((await worker.fetch(req({grant_type:'client_credentials'}),env)).status,400));

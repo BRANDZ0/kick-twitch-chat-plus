@@ -1,6 +1,6 @@
 // Kick authorization: fixed publisher redirect, PKCE, server-side secret exchange.
 (() => {
- const CLIENT='01M9E1D8H8WD59KKHQVHENN01', STORE_ID='anhfaolnigjnmabfkjejpeppicjpobkp', HOST='https://kick-twitch-chat-auth.chatplus-connect.workers.dev', KEY='ktwKickSession';
+ const CLIENT='01M9E1D8H8WD59KKHQHVHENN01', STORE_ID='anhfaolnigjnmabfkjejpeppicjpobkp', HOST='https://kick-twitch-chat-auth.chatplus-connect.workers.dev', KEY='ktwKickSession';
  const scopes=['chat:write','channel:read','user:read'];
  const b64=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  const random=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
