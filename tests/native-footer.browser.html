@@ -31,6 +31,9 @@ try{
  api.applySuppression(twRoot,[]);assert(visible(twActions)&&visible(twInput)&&twInput.value==='Twitch draft','Twitch native input and balances restored');
  api.applySuppression(twRoot,api.suppression(tw,new Set(),false));assert(visible(twActions),'same-platform composition preserves native rewards');
  api.applySuppression(twRoot,[]);
+ // The action row must still be found if a native input is absent or replaced.
+ twInput.remove();tw=api.locate(twHost,'twitch');assert(tw&&api.suppression(tw,new Set(),true).includes(twActions),'action-only Twitch footer discovered');
+ api.applySuppression(twRoot,api.suppression(tw,new Set(),true));assert(!visible(twActions),'action-only Twitch footer hidden');api.applySuppression(twRoot,[]);assert(visible(twActions),'action-only footer restored');
  document.documentElement.dataset.testResult='pass';
 }catch(e){document.documentElement.dataset.testResult='fail';document.body.append(document.createTextNode(e.message));}
 </script>

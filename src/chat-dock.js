@@ -11,16 +11,20 @@
  // Stable Twitch attributes from the inspected DOM. Find only the action row
  // belonging to the current chat input, not a page-wide points or settings button.
  function twitchActionRow(layout){
-  if(layout?.platform!=='twitch')return null;
-  const {host,input}=layout;
-  for(let p=input.parentElement,i=0;p&&p!==document.body&&i<8;p=p.parentElement,i++){
-   const b=rect(p),h=rect(host);
-   if(b.width>h.width+110)break;
-   const rows=[...p.querySelectorAll(twitchActions)].filter(n=>!own(n)&&!host.contains(n)&&!n.contains(host)&&!n.contains(input)&&!n.querySelector(generic)&&n.querySelector('[data-a-target="chat-send-button"]'));
-   if(rows.length===1)return rows[0];
-   if(rows.length>1)return null;
+  if(layout?.platform!=='twitch'||!layout.host?.isConnected)return null;
+  const {host,input}=layout,h=rect(host);
+  const eligible=n=>!own(n)&&!host.contains(n)&&!n.contains(host)&&(!input||!n.contains(input))&&n.matches(twitchActions);
+  // Prefer the nearest shared chat ancestor. The live 7TV list can be nested
+  // inside a narrow or zero-width intermediary, so do not stop on its width.
+  for(let p=host.parentElement,i=0;p&&p!==document.body&&i<16;p=p.parentElement,i++){
+   const rows=[...p.querySelectorAll(twitchActions)].filter(eligible);
+   const aligned=rows.filter(n=>{const r=rect(n);return n===layout.actions||n.classList?.contains('ktw2-native-suppressed')||r.width>=80&&Math.abs(r.left-h.left)<100&&Math.abs(r.right-h.right)<100&&r.top>=h.top-10;});
+   if(aligned.length===1)return aligned[0];
+   if(aligned.length>1)return null;
   }
-  return null;
+  // The composer can be a sibling outside the chat-list branch.
+  const rows=[...document.querySelectorAll(twitchActions)].filter(eligible).filter(n=>{const r=rect(n);return n===layout.actions||r.width>=80&&Math.abs(r.left-h.left)<70&&Math.abs(r.right-h.right)<70&&r.top>=h.top&&r.top<=window.innerHeight+100;});
+  return rows.length===1?rows[0]:null;
  }
  const kickPoints='[data-testid="channel-points-button"]',kickGift='[data-testid="gift-shop-button"]',kickSettings='button[aria-label="Chat Settings"]';
  // Match the actual native Kick footer structure, not a guessed flex class.
@@ -78,15 +82,14 @@
    // Verified Twitch footer may sit in a tall scroll/portal column. Require a
    // matching native input and its own send row, not a viewport-height guess.
    for(let p=host.parentElement,i=0;p&&p!==document.body&&i<10;p=p.parentElement,i++){
-    const b=rect(p);if(b.width>h.width+110)break;
-    const inputs=[...p.querySelectorAll('[data-a-target="chat-input"],[data-test-selector="chat-input"]')].filter(n=>!own(n)&&!host.contains(n)&&!n.contains(host));
+    const b=rect(p);const inputs=[...p.querySelectorAll('[data-a-target="chat-input"],[data-test-selector="chat-input"]')].filter(n=>!own(n)&&!host.contains(n)&&!n.contains(host));
     for(const candidate of inputs){
      const r=rect(candidate);
-     if(candidate!==previous?.input&&!(r.width>=80&&r.height>0&&r.right>=h.left&&r.left<=h.right&&r.top>=h.top))continue;
+     if(candidate!==previous?.input&&!candidate.contains(previous?.input)&&!(r.width>=80&&r.height>0&&r.right>=h.left&&r.left<=h.right&&r.top>=h.top))continue;
      const input=candidate.matches(generic)?candidate:candidate.querySelector(generic)||candidate;
      const layout={input,scope:p,column:null,host,platform};
      const actions=twitchActionRow(layout);
-     if(actions&&p.contains(actions))return layout;
+     if(actions&&p.contains(actions))return {...layout,actions};
     }
    }
   }
@@ -102,6 +105,7 @@
    });
    if(input){scope=p;break;}
   }
+  if(!input&&platform==='twitch'){const actions=twitchActionRow({host,platform,actions:previous?.actions});if(actions)return {host,platform,actions,input:null,scope:actions.parentElement};}
   if(!input)return null;
   // Keep the highest narrow, vertically stacked chat column, stopping before page-level layout.
   let column=null;
@@ -112,9 +116,10 @@
   return {input,scope,column,host,platform};
  }
  function suppression(layout,already=new Set(),crossPlatform=false){
-  if(!layout?.input?.isConnected)return [];
+  if(!layout?.host?.isConnected)return [];
   const {input,scope,host}=layout,result=new Set();
   if(crossPlatform){const footer=kickFooter(layout);if(footer)return [footer];const actions=twitchActionRow(layout);if(actions)result.add(actions);}
+  if(!input?.isConnected)return [...result];
   const add=n=>{if(n&&n!==scope&&scope.contains(n)&&!own(n)&&!n.contains(host)&&!host.contains(n)&&safe(n))result.add(n);};
   if(layout.platform==='kick'){
    const wrapper=layout.wrapper;

@@ -227,3 +227,7 @@ Uses the verified Kick footer structure (input wrapper, quick-emote strip, chann
 ## 1.5.11 — Compact replies and Twitch native action suppression
 
 Removes the redundant platform/account row and persistent connected notice from the composer. Account management and refresh are in the merged settings menu; the emote picker is an inline button, reply cancel is compact, and the input grows only when needed. Cross-platform composition on Twitch suppresses the verified native chat-input buttons container (points, bits, bonus, settings and send), restoring it on close or native selection. The same-site native reward controls remain accessible. Adds a Chromium regression fixture for Twitch native footer restoration. Live website testing is required.
+
+## 1.5.12 — Reliable Twitch action-row detection and first-run composer
+
+Finds Twitch's native chat-input buttons independently of its text input, including when the native input has been replaced. Adds a small Connect action to the existing footer until both accounts are connected. Explicit Twitch selection opens the extension composer even on Twitch; closing restores the native editor. Twitch global emotes load independently from user-specific entitlements and late 7TV sets are refreshed. No new OAuth scopes. Browser fixtures and mocked account tests are not a live signed-in test.

@@ -89,3 +89,6 @@ html:has(#ktw-pane[data-ktw-native-hide="true"]:not([hidden]):not(.ktw-native)) 
 #ktw-pane .ktw2-account-menu{display:flex;flex-wrap:wrap;gap:5px;padding-top:6px}
 #ktw-pane .ktw2-account-info{width:100%;font-size:11px;overflow-wrap:anywhere;color:#b8bdca}
 #ktw-pane .ktw2-account-menu button{background:#292b33;color:#eee;border:1px solid #454751;border-radius:4px;padding:4px 8px;font:inherit;cursor:pointer}
+
+#ktw-pane .ktw-bar>.ktw2-quick-connect{flex:none;border:1px solid #696474;border-radius:4px;padding:2px 5px;color:#e2d9fa;background:#292333;font:inherit;font-size:10px;line-height:1.3;cursor:pointer;white-space:nowrap}
+#ktw-pane .ktw-bar>.ktw2-quick-connect[hidden]{display:none!important}
