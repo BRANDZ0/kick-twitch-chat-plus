@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Kick + Twitch Chat Plus",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "description": "Merge Kick and Twitch live chats with emotes, channel mapping and optional cross-platform messaging.",
   "permissions": [
     "storage",
@@ -82,5 +82,6 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "options_page": "ktw2-options.html"
+  "options_page": "ktw2-options.html",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4/Ak9IAihVeRvCAzKO5iQa+heHrAMzaMysHtEa1CwNPpNz5pLOQfcXszTiXPLm9QtpPClkwvBE7WDwke5K+LrZuU1f+5c9gNolKTSGMrX2MnT8wv7O/qLODgNSHPAg0nRAR9AM2Bnn/nYMAa9VqMuFLP4qIBbcVJv9sm+w6LVGiaHPi2ncSogX1CS0dBRB5H14vHtLHVU2AoImdiZELKccC5GI2xPYDT9bTcDiml+StmIJtOx8ryvaWmpgBdn/IEYQ/pPZHb9EgDf7zsesTprMtXxNfzlzJx66wMJXast668y2rgTtMxc7eSHH8qBdP8l/UCdeekkA8Bjm89MSgT2QIDAQAB"
 }
