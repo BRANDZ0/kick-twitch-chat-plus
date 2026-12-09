@@ -53,6 +53,10 @@ jobs:
           browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           "$browser" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$PWD/tests/native-footer.browser.html" > /tmp/chat-footer-dom.html
           grep -q 'data-test-result="pass"' /tmp/chat-footer-dom.html || { cat /tmp/chat-footer-dom.html; exit 1; }
+      - name: Browser integration test for composer
+        run: |
+          browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          node tests/composer-browser.test.mjs "$browser"
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail

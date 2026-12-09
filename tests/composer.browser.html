@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Composer integration fixture</title>
+<link rel="stylesheet" href="../src/chat-pane.css"><link rel="stylesheet" href="../src/composer.css">
+<style>body{margin:0}#room{width:370px;height:700px;display:flex;flex-direction:column}#host{width:370px;height:550px;position:relative}#ktw-pane{position:absolute;inset:0;width:100%;height:100%}.chat-input{width:370px}.chat-input textarea{width:300px;height:32px}.chat-input__buttons-container{height:35px}</style>
+<div id="room"><div id="host"></div><div class="chat-input"><div><textarea data-a-target="chat-input">Native draft</textarea></div><div class="chat-input__buttons-container" data-test-selector="chat-input-buttons-container"><div data-test-selector="community-points-summary"><button aria-label="Bits and Points Balances">0</button></div><button aria-label="Claim Bonus">Bonus</button><button data-a-target="chat-settings">Settings</button><button data-a-target="chat-send-button">Chat</button></div></div></div>
+<script>
+window.KTW={buildMessageRow:()=>document.createElement('div'),chatEvents:{EventMemory:class{}},sevenTVMaps:{kick:new Map(),twitch:new Map()}};
+window.testAccounts={kick:null,twitch:null};window.testCalls=[];
+window.chrome={runtime:{sendMessage:async m=>{testCalls.push(m);if(m.type==='ktw2:status')return {accounts:testAccounts};if(m.type==='ktw2:emotes')return {emotes:[{name:'Kappa',id:'25'},{name:'PogChamp',id:'305954156'}]};return {ok:true};}},storage:{local:{get:async()=>({}),set:async()=>{}}}};
+</script>
+<script src="../src/chat-pane.js"></script><script src="../src/quick-emotes.js"></script><script src="../src/chat-dock.js"></script><script src="../src/composer-ui-state.js"></script><script src="../src/composer.js"></script>
+<script>
+window.pane=new KTW.ChatPane({onNativeModeChange:()=>{},onAppearanceChange:()=>{}});
+pane.setChannel({kickSlug:'test',twitchSlug:'test'});pane.mount(document.querySelector('#host'));
+window.visible=s=>{const n=document.querySelector(s);return !!n&&n.getClientRects().length>0&&getComputedStyle(n).display!=='none'};
+window.testReady=true;
+</script>
