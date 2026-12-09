@@ -106,7 +106,7 @@ async function render() {
     paintDot($("kick-dot"), "idle");
     paintDot($("twitch-dot"), "idle");
     hint.hidden = false;
-    hint.textContent = "Open a Kick channel or popout chat to use this extension.";
+    hint.textContent = "Open a Kick or Twitch stream to link chat.";
     return;
   }
 
@@ -136,7 +136,7 @@ async function render() {
     paintDot($("kick-dot"), "idle");
     paintDot($("twitch-dot"), "idle");
     hint.hidden = false;
-    hint.textContent = "This Kick page has no channel chat.";
+    hint.textContent = "This page has no channel chat.";
   }
 }
 
@@ -197,4 +197,5 @@ $("refresh").addEventListener("click", async () => {
   setTimeout(render, 400);
 });
 
+$("accounts").addEventListener("click", () => chrome.runtime.openOptionsPage());
 render();

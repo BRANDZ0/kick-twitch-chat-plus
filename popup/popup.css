@@ -430,3 +430,8 @@ footer {
   color: #e6dbff;
   text-decoration: underline;
 }
+
+/* Chat Plus identity: compact graphite surfaces and a two-tone brand rail. */
+:root{--bg:#10131b;--panel:#1b202c;--panel-2:#171b25;--line:#343b4c;--muted:#b0b9cb;--twitch:#9b72f3;--kick:#81e65e}
+body{background:var(--bg);border-top:3px solid transparent;border-image:linear-gradient(90deg,#81e65e,#9b72f3) 1;width:348px;padding:12px}
+.head{gap:10px;margin:0 0 12px}.head .logo{width:42px;height:42px;background:none;box-shadow:none;object-fit:contain;border-radius:10px}h1{font-size:15px;letter-spacing:-.025em}.card{background:var(--panel);border-radius:8px;box-shadow:none}.panel-head{color:#c3ccdd;letter-spacing:.055em}.hero{background:#19261e;border-color:#3c6241}.account-launch{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:#242039;color:#f4efff;border-color:#544575;border-radius:8px;margin:0 0 8px;padding:8px 11px}.account-launch strong,.account-launch small{display:block}.account-launch small{color:#c1b4df;font-size:10px;font-weight:400;margin-top:2px}.account-launch>span:last-child{font-size:22px;line-height:1;color:#c1a7ff}.account-launch:hover{background:#302649}.repo-line a{color:#cbb9ff}

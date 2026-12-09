@@ -92,3 +92,14 @@ html:has(#ktw-pane[data-ktw-native-hide="true"]:not([hidden]):not(.ktw-native)) 
 
 #ktw-pane .ktw-bar>.ktw2-quick-connect{flex:none;border:1px solid #696474;border-radius:4px;padding:2px 5px;color:#e2d9fa;background:#292333;font:inherit;font-size:10px;line-height:1.3;cursor:pointer;white-space:nowrap}
 #ktw-pane .ktw-bar>.ktw2-quick-connect[hidden]{display:none!important}
+
+/* Retain the same compact composer; distinguish Chat Plus with a split accent rail. */
+#ktw-pane:not(.ktw-native) .ktw-bar{background:#1b202c;border-top:1px solid #41495b;box-shadow:inset 0 -2px 0 #536077}
+#ktw-pane .ktw2-destination{border-radius:12px;padding-inline:7px}
+#ktw-pane .ktw2-destination[aria-pressed=true][data-platform=kick]{background:#26392c;border-color:#629b55;color:#b8f6a9}
+#ktw-pane .ktw2-destination[aria-pressed=true][data-platform=twitch]{background:#372b50;border-color:#9477c9;color:#e2d2ff}
+#ktw-pane .ktw2-composer textarea,#ktw-pane .ktw2-picker input{background:#202635;border-color:#47526a;border-radius:9px}
+#ktw-pane .ktw2-input-row button{border-radius:9px}
+#ktw-pane .ktw2-composer:not(.ktw2-collapsed){border-top:1px solid #46516a;background:#171c27}
+#ktw-pane .ktw2-context{padding:2px 4px;border-inline-start:2px solid #a78bfa;background:#242337;border-radius:3px}
+#ktw-pane .ktw2-composer[data-platform=kick] .ktw2-context{border-inline-start-color:#81e65e;background:#203027;color:#c0edb5}
