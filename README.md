@@ -1,5 +1,144 @@
+<div align="center">
+
+<img src="docs/banner.svg" alt="Kick + Twitch Chat Plus — Two platforms, one conversation" width="100%">
+
 # Kick + Twitch Chat Plus
 
-Private development repository for bidirectional multistream chat.
+**Read, send and reply across Kick and Twitch without leaving your current stream.**
 
-Initial repository setup. See the next commit for the source and documentation.
+![Version](https://img.shields.io/badge/version-1.3.0-9147ff)
+![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-53fc18)
+![Status](https://img.shields.io/badge/status-private%20prototype-64748b)
+
+</div>
+
+> **Development status:** Private, experimental build. The messaging and OAuth code is implemented but has not been verified with live authenticated accounts or tested in a real browser. Do not treat it as a production-ready or security-audited extension.
+
+## Overview
+
+Keep the native Kick or Twitch video player while using a shared chat pane. The extension adds a separate message composer for either platform, with native threaded replies, emote selection and explicit account status. No streamer-side setup is needed.
+
+![Illustrative merged chat interface](docs/interface-concept.svg)
+
+*Interface concept, not a screenshot of a tested build.*
+
+## Features
+
+| Feature | Implementation |
+| --- | --- |
+| Combined chat on Kick and Twitch | Inherited upstream reader |
+| Send to either platform | New authenticated composer |
+| Native threaded replies | Original platform and message ID |
+| Reply destination lock | Prevents sending a reply to the wrong service |
+| Account connections | Separate Twitch and Kick OAuth sessions |
+| Drafts | Separate by platform; reset on channel changes |
+| Emotes | Twitch user emotes, observed native Kick emotes, 7TV global/channel |
+| Native chat controls | Retained through the original UI and Native toggle |
+| Send protection | Per-platform rate limit, no automatic retries |
+| Channel mapping | Existing popup supports different streamer usernames |
+
+### Existing settings
+
+<img src="docs/settings-popup.png" alt="Original extension settings popup" width="300">
+
+*Upstream settings screenshot. The additional Accounts button opens the new account settings.*
+
+## Getting started (Windows)
+
+Requirements: Chrome or Chromium, Git, Node.js 22+, and your own Twitch/Kick developer applications for sending.
+
+### 1. Clone the private repository
+
+```powershell
+git clone https://github.com/BRANDZ0/kick-twitch-chat-plus.git
+cd kick-twitch-chat-plus
+```
+
+The extension is already integrated. No patch installer or build step is required.
+
+### 2. Register developer applications
+
+| Platform | Developer console | Redirect URI |
+| --- | --- | --- |
+| Twitch | [Twitch Developer Console](https://dev.twitch.tv/console/apps) | `http://127.0.0.1:18743/callback/twitch` |
+| Kick | [Kick Developer Settings](https://kick.com/settings/developer) | `http://127.0.0.1:18743/callback/kick` |
+
+Use confidential/server-side OAuth applications. Twitch scopes: `user:write:chat user:read:emotes`. Kick scopes: `chat:write channel:read user:read`. If the console rejects the redirect, follow provider documentation rather than circumventing validation. Twitch developer registration may require 2FA.
+
+### 3. Configure the local companion
+
+```powershell
+Copy-Item bridge/config.example.json bridge/config.local.json
+notepad bridge/config.local.json
+node bridge/server.mjs
+```
+
+Enter the four client ID/secret values in the local JSON file before starting Node. Leave a platform blank if you do not need it. Never commit the real configuration. Copy the temporary pairing key printed in the terminal and keep that terminal open.
+
+### 4. Install the browser extension
+
+1. Disable the original Kick + Twitch Chat extension.
+2. Navigate to `chrome://extensions` and enable Developer mode.
+3. Select **Load unpacked**, then the cloned repository folder containing manifest.json.
+4. Open the new extension's Details > Extension options. Paste the pairing key, then click Pair.
+5. Connect Twitch and/or Kick using the official OAuth pages. Refresh account status.
+6. Open a stream on either platform. If usernames differ, set their mapping in the original popup.
+
+### 5. Send and reply
+
+Use the new composer within the merged pane, not the native site's input. Choose the target platform and send a message. To reply, hover over a message and click the reply arrow. The destination locks to the original service until the reply is sent or canceled. Only genuine UUID message IDs are eligible. The actual chat feed displays successful messages; there is no simulated local echo.
+
+The emote picker includes available Twitch account emotes, native Kick emotes observed in the current chat, and 7TV channel/global emotes. Kick availability is not guaranteed. The native input remains available for its own platform.
+
+## Architecture and security
+
+```mermaid
+flowchart LR
+    A[Kick or Twitch page] --> B[Merged chat and composer]
+    B --> C[MV3 service worker]
+    C --> D[Loopback-only Node bridge]
+    D --> E[Twitch official API]
+    D --> F[Kick official API]
+```
+
+The local service binds only to 127.0.0.1:18743. A random per-start pairing key protects requests; OAuth credentials remain in memory in the service. Kick uses PKCE, and both flows use single-use OAuth state. API destinations are fixed. No password collection, cookie extraction or remote third-party relay is added by the upgrade. The inherited read-only code has not been fully audited. Never expose the local port to the internet or commit secrets.
+
+Restarting Chrome requires pairing again; restarting Node requires pairing and reconnecting accounts. Disconnect removes the local session, but revoke app authorization on the platform itself to invalidate access.
+
+## Testing
+
+```powershell
+node --test bridge/logic.test.mjs
+Get-ChildItem src,bridge -Recurse -Include *.js,*.mjs | ForEach-Object { node --check $_.FullName }
+```
+
+The original prototype's six message validation tests passed locally. Live login, sends, replies, navigation, rejection handling and browser layout still need end-to-end testing. Test only in channels where you are authorized to send messages.
+
+## Project structure
+
+```text
+bridge/            Local OAuth and official API service, payload tests
+src/               Upstream chat reader and new interactive composer
+popup/             Original channel mapping and display settings
+icons/             Extension icons
+docs/              Interface concept, screenshot and upstream attribution
+ktw2-options.html  Account pairing and login
+manifest.json      Chrome MV3 extension configuration
+```
+
+## Roadmap and limitations
+
+- [ ] Live OAuth and browser integration tests for both platforms
+- [ ] Validate Kick reply and native emote payloads in a real channel
+- [ ] Complete Kick account-specific emote inventory
+- [ ] BTTV, FFZ and personal 7TV emotes
+- [ ] Improve accessibility and emote keyboard navigation
+- [ ] Harden inherited WebSocket destinations and audit the entire extension
+
+The inherited Kick read transport uses unofficial endpoints; either platform may change its behavior. Twitch shared chat and platform moderation rules still apply. This is an experimental extension, not affiliated with Kick or Twitch.
+
+## Attribution
+
+Based on [abilliontokens/kick-twitch-chat](https://github.com/abilliontokens/kick-twitch-chat), upstream 1.2.0. The original documentation is retained in [docs/upstream-readme.md](docs/upstream-readme.md). The upstream repository did not declare a license when inspected. Keep this copy private and obtain permission before distribution. No changes were made to the upstream repository.
+
+API references: [Twitch chat](https://dev.twitch.tv/docs/api/reference/chat/#send-chat-message) · [Twitch OAuth](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/) · [Kick chat](https://docs.kick.com/apis/chat) · [Kick OAuth](https://docs.kick.com/getting-started/generating-tokens-oauth2-flow).
