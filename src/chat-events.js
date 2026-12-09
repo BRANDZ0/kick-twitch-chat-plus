@@ -11,16 +11,19 @@
   const type=event.split('\\').pop();
   p=p&&typeof p==='object'?p:{};
   const base={src:'kick',ts:ts(p.created_at||p.timestamp)};
-  if(['MessageDeletedEvent','ChatMessageDeletedEvent'].includes(type)){const messageId=id(p.message?.id??p.message_id??p.messageId??p.id);return messageId?{...base,kind:'delete',messageId}:null;}
-  if(['ChatroomClearEvent','ChatroomClearChatMessagesEvent'].includes(type))return {...base,kind:'clear',text:'Chat was cleared'};
+  if(['MessageDeletedEvent','ChatMessageDeletedEvent'].includes(type)){
+   const messageId=id(p.message?.id??p.message_id??p.messageId??p.id),actor=p.deleted_by||p.moderator, target=p.message?.sender||p.user;
+   return messageId?{...base,kind:'delete',messageId,user:name(target),userId:id(target?.id??target?.user_id),actor:name(actor),actorId:id(actor?.id??actor?.user_id),automated:p.aiModerated===true,rules:Array.isArray(p.violatedRules)?p.violatedRules.slice(0,8).map(v=>str(typeof v==='string'?v:v?.name||v?.rule||v?.reason)).filter(Boolean):[],reason:str(p.reason)}:null;
+  }
+  if(['ChatroomClearEvent','ChatroomClearChatMessagesEvent'].includes(type))return {...base,kind:'clear',actor:name(p.cleared_by||p.moderator),text:'Chat was cleared'};
   if(['UserBannedEvent','UserUnbannedEvent'].includes(type)){
    const user=name(p.user)||name(p.banned_user)||name(p.username),userId=id(p.user?.id??p.user_id??p.banned_user?.id);
    if(!user&&!userId)return null;
-   const actor=name(p.banned_by||p.unbanned_by),label=user||'A user';
-   if(type==='UserUnbannedEvent')return {...base,kind:'unban',user,userId,eventId:id(p.id),text:label+' was unbanned'+(actor?' by '+actor:'')};
-   const expires=Date.parse(p.expires_at),duration=Number.isFinite(expires)?Math.max(1,Math.ceil((expires-base.ts)/1000)):null;
-   const timed=p.permanent===false||(!p.permanent&&Number.isFinite(expires));
-   return {...base,kind:timed?'timeout':'ban',user,userId,eventId:id(p.id),text:label+(timed?' was timed out'+(duration?' for '+duration+'s':''):' was banned')+(actor?' by '+actor:'')};
+   const actorData=type==='UserUnbannedEvent'?p.unbanned_by||p.moderator:p.banned_by||p.moderator,actor=name(actorData),actorId=id(actorData?.id??actorData?.user_id),label=user||'A user',reason=str(p.reason);
+   if(type==='UserUnbannedEvent')return {...base,kind:'unban',user,userId,actor,actorId,reason,eventId:id(p.id),text:label+' was unbanned'+(actor?' by '+actor:'')};
+   const expires=Date.parse(p.expires_at),minutes=count(p.duration),duration=minutes?minutes*60:Number.isFinite(expires)&&expires>base.ts?Math.ceil((expires-base.ts)/1000):null;
+   const timed=p.permanent===false||(p.permanent!==true&&(Number.isFinite(expires)||minutes!==null));
+   return {...base,kind:timed?'timeout':'ban',user,userId,actor,actorId,reason,duration:timed?duration:null,expiresAt:timed&&Number.isFinite(expires)?expires:null,eventId:id(p.id),text:label+(timed?' was timed out'+(duration?' for '+duration+'s':''):' was banned')+(actor?' by '+actor:'')};
   }
   if(['SubscriptionEvent','ChannelSubscriptionEvent'].includes(type)){
    const user=name(p.username)||name(p.user)||name(p.subscriber),months=count(p.months??p.duration);
@@ -42,7 +45,7 @@
   if(!text)return null;
   return {src:'twitch',kind,eventId:id(tags.id),ts:Number(tags['tmi-sent-ts'])||Date.now(),text,detail: type!=='announcement'?str(trailing):''};
  }
- function twitchClear(tags,user){const base={src:'twitch',ts:Number(tags['tmi-sent-ts'])||Date.now()};if(!user)return {...base,kind:'clear',text:'Chat was cleared'};const d=count(tags['ban-duration']);return {...base,kind:d?'timeout':'ban',user:str(user),userId:id(tags['target-user-id']),text:user+(d?' was timed out for '+d+'s':' was banned')};}
+ function twitchClear(tags,user){const base={src:'twitch',ts:Number(tags['tmi-sent-ts'])||Date.now()};if(!user)return {...base,kind:'clear',text:'Chat was cleared'};const d=count(tags['ban-duration']);return {...base,kind:d?'timeout':'ban',user:str(user),userId:id(tags['target-user-id']),duration:d,text:user+(d?' was timed out for '+d+'s':' was banned')};}
  // Dedupe identical cross-transport notices, without collapsing separate events on one feed.
  class EventMemory{
   constructor(){this.ids=new Map();this.recent=new Map();this.deleted=new Map();this.userCuts=new Map();this.cleared=new Map();}

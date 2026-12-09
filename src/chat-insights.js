@@ -3,7 +3,8 @@
  const KTW=window.KTW=window.KTW||{},platform=p=>p==='kick'||p==='twitch';
  const userName=u=>String(u?.login||u?.slug||u?.name||'').toLowerCase();
  const identity=u=>u?.id?'id:'+String(u.id):userName(u)?'name:'+userName(u):'';
- const matches=(a,b)=>a?.id&&b?.id?String(a.id)===String(b.id):!!userName(a)&&userName(a)===userName(b);
+ const aliases=u=>[u?.login,u?.slug,u?.name].filter(Boolean).map(v=>String(v).toLowerCase());
+ const matches=(a,b)=>a?.id&&b?.id?String(a.id)===String(b.id):aliases(a).some(v=>aliases(b).includes(v));
  const safeUser=u=>({id:u?.id?String(u.id).slice(0,100):null,name:String(u?.name||'').slice(0,100),login:String(u?.login||'').slice(0,100),slug:String(u?.slug||'').slice(0,100)});
  class ChatHistory {
   constructor({limit=2500,activeLimit=20000,windowMs=300000}={}){this.limit=limit;this.activeLimit=activeLimit;this.windowMs=windowMs;this.rows=new Map();this.activity={kick:new Map(),twitch:new Map()};}

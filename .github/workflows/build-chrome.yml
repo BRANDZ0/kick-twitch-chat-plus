@@ -59,6 +59,8 @@ jobs:
           node tests/composer-browser.test.mjs "$browser"
       - name: Test viewer, link and Cheermote parsing
         run: node --test tests/stream-metrics.test.mjs
+      - name: Test moderation attribution and local context
+        run: node --test tests/moderation-log.test.mjs
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail

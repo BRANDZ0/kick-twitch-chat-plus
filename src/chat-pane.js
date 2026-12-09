@@ -390,9 +390,11 @@
     }
 
     handleEvent(entry,feed) {
-      if(!entry||!['kick','twitch'].includes(entry.src)||!this.events.accept(entry,feed))return;
+      if(!entry||!['kick','twitch'].includes(entry.src))return;
+      const accepted=this.events.accept(entry,feed);
+      this.recordModeration?.(entry,feed,accepted);
+      if(!accepted){if(this.insightMode?.type==='mod')this.refreshInsights();return;}
       this.events.apply(entry);
-      this.recordModeration?.(entry);
       this.history.moderate(entry);
       if(entry.kind==='delete'){
         const row=this.list.querySelector('.ktw-row[data-src="'+entry.src+'"][data-msg-id="'+CSS.escape(String(entry.messageId))+'"]');
