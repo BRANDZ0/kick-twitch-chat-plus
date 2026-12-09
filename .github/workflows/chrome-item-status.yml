@@ -4,10 +4,12 @@ on:
     inputs:
       publisher_id:
         description: Publisher ID from Chrome Web Store Publisher Settings
+        default: '1346b429-2cd2-409e-be4c-20f2b7c2d56f'
         required: true
         type: string
       item_id:
         description: 32-character extension ID from the draft
+        default: 'anhfaolnigjnmabfkjejpeppicjpobkp'
         required: true
         type: string
 permissions:
