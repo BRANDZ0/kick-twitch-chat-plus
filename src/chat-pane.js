@@ -14,6 +14,7 @@
       this.portal = location.hostname === "www.twitch.tv";
       this.scrollIntentUntil = 0;
       this.seen = new Set();
+      this.events = new KTW.chatEvents.EventMemory();
       this.seenQueue = [];
       this.maxRows = 350;
       this.hardMaxRows = 800;
@@ -323,7 +324,7 @@
     }
 
     appendMessage(msg, settings) {
-      if (msg.id && !this.remember(this.key(msg))) return;
+      if (this.events.blocks(msg) || (msg.id && !this.remember(this.key(msg)))) return;
       const row = KTW.buildMessageRow(msg, settings);
       row.__ktwMsg = msg;
       this.list.appendChild(row);
@@ -342,7 +343,7 @@
       const stick = this.following;
       const fragment = document.createDocumentFragment();
       for (const msg of messages) {
-        if (msg.id && !this.remember(this.key(msg))) continue;
+        if (this.events.blocks(msg) || (msg.id && !this.remember(this.key(msg)))) continue;
         const row = KTW.buildMessageRow(msg, settings);
         row.__ktwMsg = msg;
         fragment.appendChild(row);
@@ -358,7 +359,7 @@
       const stick = this.following;
       let added = 0;
       for (const msg of messages) {
-        if (msg.id && !this.remember(this.key(msg))) continue;
+        if (this.events.blocks(msg) || (msg.id && !this.remember(this.key(msg)))) continue;
         const row = KTW.buildMessageRow(msg, settings);
         row.__ktwMsg = msg;
         let before = null;
@@ -377,6 +378,22 @@
       this.trim();
       if (stick) this.scrollToBottom(false);
       else this.updateScrollState();
+    }
+
+    handleEvent(entry,feed) {
+      if(!entry||!['kick','twitch'].includes(entry.src)||!this.events.accept(entry,feed))return;
+      this.events.apply(entry);
+      if(entry.kind==='delete'){
+        const row=this.list.querySelector('.ktw-row[data-src="'+entry.src+'"][data-msg-id="'+CSS.escape(String(entry.messageId))+'"]');
+        // Respect moderation: remove original text; show a neutral placeholder only if the row was present.
+        if(row){const placeholder=KTW.buildSystemRow({...entry,text:'Message deleted'});row.replaceWith(placeholder);}
+        this.root.__ktw2?.invalidateReply(entry);
+        return;
+      }
+      if(entry.kind==='clear')this.clearSource(entry.src);
+      if(entry.kind==='ban'||entry.kind==='timeout')this.removeUser(entry.src,entry.user,entry.userId);
+      if(['clear','ban','timeout'].includes(entry.kind))this.root.__ktw2?.invalidateReply(entry);
+      if(entry.text)this.system(entry);
     }
 
     system(entry) {
@@ -401,10 +418,13 @@
       if (row) row.remove();
     }
 
-    removeUser(src, user) {
-      if (!user) return;
-      const wanted = String(user).toLowerCase();
+    removeUser(src, user, userId) {
+      if (!user&&!userId) return;
+      const wanted = String(user||'').toLowerCase();
       for (const row of this.list.querySelectorAll(`.ktw-row[data-src="${src}"]`)) {
+        const u=row.__ktwMsg?.user;
+        if(userId&&u?.id&&String(u.id)===String(userId)){row.remove();continue;}
+        if(!wanted)continue;
         const link = row.querySelector(".ktw-user");
         if (!link) continue;
         const text = link.textContent.toLowerCase();
@@ -430,6 +450,7 @@
       this.following = true;
       this.list.textContent = "";
       this.seen.clear();
+      this.events=new KTW.chatEvents.EventMemory();
       this.seenQueue.length = 0;
       this.jump.hidden = true;
     }

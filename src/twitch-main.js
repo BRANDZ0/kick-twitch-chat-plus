@@ -234,17 +234,6 @@
     kickTimer = setTimeout(poll, POLL_FALLBACK_MS);
   }
 
-  function describeKickSystem(eventName, data) {
-    if (!data || typeof data !== "object") return null;
-    const name = data.username || (data.user && data.user.username) || data.gifter_username;
-    if (eventName === "App\\Events\\SubscriptionEvent") return name ? `${name} subscribed` : null;
-    if (eventName === "App\\Events\\GiftedSubscriptionsEvent") {
-      const count =
-        (Array.isArray(data.gifted_usernames) && data.gifted_usernames.length) || data.quantity || 1;
-      return `${name || "Someone"} gifted ${count} subscription${count === 1 ? "" : "s"}`;
-    }
-    return null;
-  }
 
   async function startFeeds(twitchSlug, kickSlug, myGeneration) {
     twitch = new KTW.TwitchChat({
@@ -271,7 +260,7 @@
       },
       onSystem: (entry) => {
         if (myGeneration !== generation || !pane) return;
-        if (entry && entry.text) pane.system(entry);
+        if (entry) pane.handleEvent(entry,'irc');
       },
       onDelete: (id) => {
         if (myGeneration !== generation || !pane) return;
@@ -343,8 +332,7 @@
       },
       onSystem: (eventName, data) => {
         if (myGeneration !== generation || !pane) return;
-        const text = describeKickSystem(eventName, data);
-        if (text) pane.system({ src: "kick", text });
+        const entry=KTW.chatEvents.kick(eventName,data);if(entry)pane.handleEvent(entry,'pusher');
       },
     });
     pusher.start();

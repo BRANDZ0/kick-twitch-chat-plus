@@ -70,8 +70,15 @@
     return badge;
   }
 
+  function verifiedBadge(){
+    const n=el('span','ktw-kick-verified');n.title='Verified';n.setAttribute('role','img');n.setAttribute('aria-label','Verified');
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 20 20');svg.setAttribute('aria-hidden','true');
+    const shape=document.createElementNS(ns,'path');shape.setAttribute('d','M10 0l2.6 2.2 3.4-.1 1 3.2 2.8 2-1 3.3 1 3.3-2.8 2-1 3.2-3.4-.1L10 20l-2.6-2.2-3.4.1-1-3.2-2.8-2 1-3.3-1-3.3 2.8-2 1-3.2 3.4.1z');shape.setAttribute('fill','#53fc18');
+    const check=document.createElementNS(ns,'path');check.setAttribute('d','m5.5 10 3 3 6-6');check.setAttribute('fill','none');check.setAttribute('stroke','#111');check.setAttribute('stroke-width','2');check.setAttribute('stroke-linecap','round');check.setAttribute('stroke-linejoin','round');svg.append(shape,check);n.appendChild(svg);return n;
+  }
   function kickLegacyBadge(badge) {
     const type = String(badge.type || "").toLowerCase();
+    if(type==="verified")return verifiedBadge();
     const label = KICK_BADGE_LABELS[type] || String(badge.text || type || "?").toUpperCase();
     if (!label) return null;
     const count = badge.count && type === "subscriber" ? ` ${badge.count}` : "";
@@ -104,12 +111,16 @@
       return (a.sort_order || 0) - (b.sort_order || 0);
     });
     for (const badge of v2) {
-      if (!badge || !badge.image_url) continue;
-      const name = String(badge.name || "").toLowerCase();
-      seen.add(name);
+      if(!badge)continue;
+      const name=String(badge.name||badge.badge_type||"").toLowerCase(),type=String(badge.badge_type||"").toLowerCase();
+      if(badge.selected===false){seen.add(name);if(type)seen.add(type);continue;}
+      if(seen.has(name))continue;
+      if(!badge.image_url){if(name==="verified"||type==="verified"){seen.add("verified");fragment.appendChild(verifiedBadge());}continue;}
+      seen.add(name);if(type)seen.add(type);
       const img = document.createElement("img");
       img.className = "ktw-badge-img";
-      img.src = badge.image_url;
+      try{const u=new URL(badge.image_url);if(u.protocol!=='https:')continue;img.src=u.href;}catch{continue;}
+      if(name==='verified'||type==='verified')img.addEventListener('error',()=>img.replaceWith(verifiedBadge()),{once:true});
       const level = badge.metadata && badge.metadata.level ? ` ${badge.metadata.level}` : "";
       const title = (badge.name || "badge") + level;
       img.alt = title;
@@ -263,12 +274,16 @@
   KTW.buildSystemRow = function buildSystemRow(entry) {
     const row = el("div", "ktw-row ktw-system");
     row.dataset.src = entry.src || "system";
+    row.dataset.event=entry.kind||"notice";
     const gutter = el("div", "ktw-gutter");
     if (entry.src === "twitch") gutter.appendChild(twitchIcon());
     else if (entry.src === "kick") gutter.appendChild(kickIcon());
     row.appendChild(gutter);
     const main = el("div", "ktw-main");
+    const labels={delete:"Deleted",ban:"Ban",timeout:"Timeout",unban:"Unban",clear:"Chat clear",sub:"Sub",gift:"Gift",raid:"Raid / Host",bits:"Bits",announcement:"Announcement"};
+    if(labels[entry.kind])main.appendChild(el("span","ktw-event-label",labels[entry.kind]));
     main.appendChild(el("span", "ktw-system-text", entry.text || ""));
+    if(entry.detail)main.appendChild(el("div","ktw-event-detail",entry.detail));
     row.appendChild(main);
     return row;
   };

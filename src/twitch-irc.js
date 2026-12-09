@@ -137,6 +137,7 @@
       ts: Number(tags["tmi-sent-ts"]) || Date.now(),
       user: {
         name,
+        id: tags['user-id'] || null,
         login: login || String(name).toLowerCase(),
         color: tags.color || colorFor(login || name),
         badges,
@@ -295,23 +296,9 @@
         case "ROOMSTATE":
           if (tags["room-id"]) this.onRoomId(String(tags["room-id"]));
           break;
-        case "USERNOTICE":
-          this.onSystem({
-            src: "twitch",
-            id: tags.id || null,
-            ts: Number(tags["tmi-sent-ts"]) || Date.now(),
-            kind: tags["msg-id"] || "notice",
-            text: tags["system-msg"] || "",
-            user: { name: tags["display-name"] || "Twitch" },
-          });
-          break;
-        case "CLEARCHAT":
-          if (trailing) this.onClear({ user: trailing });
-          else this.onClear({ user: null });
-          break;
-        case "CLEARMSG":
-          if (tags["target-msg-id"]) this.onDelete(tags["target-msg-id"]);
-          break;
+        case "USERNOTICE": { const e=KTW.chatEvents.twitchNotice(tags,trailing);if(e)this.onSystem(e);break; }
+        case "CLEARCHAT": this.onSystem(KTW.chatEvents.twitchClear(tags,trailing));break;
+        case "CLEARMSG": if(tags["target-msg-id"])this.onSystem({src:"twitch",kind:"delete",messageId:tags["target-msg-id"],ts:Number(tags["tmi-sent-ts"])||Date.now()});break;
         case "NOTICE":
           if (trailing && /channel|error|banned|suspended/i.test(trailing)) {
             this.onStatus("error", trailing);

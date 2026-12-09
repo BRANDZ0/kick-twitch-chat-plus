@@ -63,6 +63,7 @@
     constructor({ chatId, onMessage, onSystem, onDelete, onClear, onStatus }) {
       this.chatId = Number(chatId);
       this.channel = `chatrooms.${this.chatId}.v2`;
+      this.giftChannel = `chatroom_${this.chatId}`;
       this.onMessage = onMessage;
       this.onSystem = onSystem || (() => {});
       this.onDelete = onDelete || (() => {});
@@ -154,9 +155,11 @@
                 data: { channel: this.channel },
               }),
             );
+            ws.send(JSON.stringify({event:'pusher:subscribe',data:{channel:this.giftChannel}}));
             return;
           }
           if (name === "pusher_internal:subscription_succeeded") {
+            if(frame.channel&&frame.channel!==this.channel)return;
             subscribed = true;
             clearTimeout(guard);
             this.onStatus("live");
@@ -166,6 +169,7 @@
             ws.send(JSON.stringify({ event: "pusher:pong", data: {} }));
             return;
           }
+          if (frame.channel===this.giftChannel&&/subscription_error/.test(name))return;
           if (name === "pusher:error") {
             configCache = null;
           }
@@ -182,45 +186,13 @@
             finish();
             return;
           }
-          if (name === "App\\Events\\ChatMessageEvent") {
-            let payload = frame.data;
-            if (typeof payload === "string") {
-              try {
-                payload = JSON.parse(payload);
-              } catch {
-                return;
-              }
-            }
-            if (payload && payload.sender) this.onMessage(KTW.normalizeKickMessage(payload));
-            return;
-          }
-          if (name === "App\\Events\\ChatMessageDeletedEvent") {
-            let payload = frame.data;
-            if (typeof payload === "string") {
-              try {
-                payload = JSON.parse(payload);
-              } catch {
-                return;
-              }
-            }
-            if (payload) this.onDelete(payload.id || payload.message_id || payload.messageId);
-            return;
-          }
-          if (name === "App\\Events\\ChatroomClearChatMessagesEvent") {
-            this.onClear();
-            return;
-          }
-          if (name.startsWith("App\\Events\\")) {
-            let payload = frame.data;
-            if (typeof payload === "string") {
-              try {
-                payload = JSON.parse(payload);
-              } catch {
-                payload = null;
-              }
-            }
-            this.onSystem(name, payload);
-          }
+          if(frame.channel&&![this.channel,this.giftChannel].includes(frame.channel))return;
+          let payload=frame.data;
+          if(typeof payload==='string'){try{payload=JSON.parse(payload);}catch{return;}}
+          if(['ChatMessageEvent','ChatMessageSentEvent'].includes(name.split('\\').pop())){
+            if((!frame.channel||frame.channel===this.channel)&&payload?.sender)this.onMessage(KTW.normalizeKickMessage(payload));
+          }else if(name&&!name.startsWith('pusher'))this.onSystem(name,payload);
+
         });
 
         ws.addEventListener("close", () => {

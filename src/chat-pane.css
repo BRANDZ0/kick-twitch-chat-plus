@@ -613,3 +613,13 @@
 #ktw-pane .ktw-list::before{content:"";flex:0 0 0;margin-top:auto}
 #ktw-pane .ktw-list>.ktw-row{flex:0 0 auto;min-width:0}
 #ktw-pane.ktw-native .ktw-list{display:none}
+
+/* Compact platform-specific system events; deleted message content is not retained. */
+#ktw-pane .ktw-kick-verified{display:inline-flex;vertical-align:middle;width:1.25em;height:1.25em;flex:none}#ktw-pane .ktw-kick-verified svg{width:100%;height:100%;display:block}
+#ktw-pane .ktw-system[data-event]{border-radius:4px;padding:3px 6px;min-height:0}
+#ktw-pane .ktw-system[data-event]:is([data-event=ban],[data-event=timeout],[data-event=delete],[data-event=clear]){background:rgba(180,90,90,.10)}
+#ktw-pane .ktw-system[data-event]:is([data-event=sub],[data-event=gift],[data-event=raid],[data-event=bits]){background:rgba(145,71,255,.12)}
+#ktw-pane .ktw-system[data-src=kick]:is([data-event=sub],[data-event=gift],[data-event=raid]){background:rgba(83,252,24,.09)}
+#ktw-pane .ktw-event-label{display:inline-block;border-radius:3px;padding:1px 4px;margin-right:5px;background:#34353d;color:#ddd;font-size:10px;font-weight:700;line-height:1.4}
+#ktw-pane .ktw-system[data-src=kick] .ktw-event-label{color:#a4f98b}#ktw-pane .ktw-system[data-src=twitch] .ktw-event-label{color:#d2b9ff}
+#ktw-pane .ktw-event-detail{font-size:12px;color:var(--ktw-fg);overflow-wrap:anywhere}

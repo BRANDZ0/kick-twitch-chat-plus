@@ -37,6 +37,8 @@ jobs:
         run: node --test tests/kick-auth.test.mjs
       - name: Test platform-specific quick emotes
         run: node --test tests/quick-emotes.test.mjs
+      - name: Test chat moderation and event normalization
+        run: node --test tests/chat-events.test.mjs
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail

@@ -59,6 +59,7 @@
       ts: Date.parse(raw.created_at) || Date.now(),
       user: {
         name: sender.username || "unknown",
+        id: sender.id || null,
         slug: sender.slug || "",
         color: identity.color || null,
         badgesV2: Array.isArray(identity.badges_v2) ? identity.badges_v2 : [],
@@ -73,6 +74,7 @@
     constructor({ chatId, onMessage, onSystem, onDelete, onClear, onStatus }) {
       this.chatId = chatId;
       this.channel = CHATROOM_CHANNEL(chatId);
+      this.giftChannel = `chatroom_${chatId}`;
       this.onMessage = onMessage;
       this.onSystem = onSystem || (() => {});
       this.onDelete = onDelete || (() => {});
@@ -136,9 +138,10 @@
       ) || candidates.find((c) => c.credentials && c.credentials.url);
       if (!target) throw new Error("Kick realtime returned no websocket endpoint");
 
-      const [auth, channelAuth] = await Promise.all([
+      const [auth, channelAuth, giftAuth] = await Promise.all([
         post("/auth/connection", { client_id: this.clientId }),
         post("/auth/channel", { channel: this.channel }).catch(() => ({ data: { token: "" } })),
+        post("/auth/channel", { channel: this.giftChannel }).catch(() => ({data:{token:""}})),
       ]);
       const token = auth && auth.data && auth.data.token;
       if (!token) throw new Error("Kick realtime returned no connection token");
@@ -198,8 +201,10 @@
             ws.send(
               JSON.stringify({ id: 2, subscribe: { channel: this.channel, token: channelToken } }),
             );
+            ws.send(JSON.stringify({id:3,subscribe:{channel:this.giftChannel,token:giftAuth?.data?.token||""}}));
             return;
           }
+          if (frame.id === 3) return; // Optional gift feed cannot break ordinary chat.
           if (frame.id === 2) {
             if (frame.error) {
               log("subscribe error", JSON.stringify(frame.error));
@@ -262,20 +267,12 @@
         }
       }
 
-      switch (eventName) {
-        case "App\\Events\\ChatMessageEvent":
-          if (data && data.sender) this.onMessage(normalizeMessage(data));
-          break;
-        case "App\\Events\\ChatMessageDeletedEvent":
-          if (data) this.onDelete(data.id || data.message_id || data.messageId);
-          break;
-        case "App\\Events\\ChatroomClearChatMessagesEvent":
-          this.onClear();
-          break;
-        default:
-          this.onSystem(eventName, data);
-          break;
+      if (push.channel && ![this.channel,this.giftChannel].includes(push.channel)) return;
+      if (['ChatMessageEvent','ChatMessageSentEvent'].includes(eventName.split('\\').pop())) {
+        if ((!push.channel||push.channel===this.channel)&&data?.sender) this.onMessage(normalizeMessage(data));
+        return;
       }
+      this.onSystem(eventName,data);
     }
   }
 

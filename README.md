@@ -191,3 +191,7 @@ Moves the platform/account controls below the composer and status inside the mer
 ## 1.5.2 — Collapsed by default
 
 The cross-platform composer starts minimized on both sites and resets to minimized when changing channels. Manual expansion is temporary for the current pane; replying expands it automatically without changing future defaults. Previous saved expansion preferences are ignored. Authentication and native controls are unchanged.
+
+## 1.5.3 — Moderation, subscriptions and badge improvements
+
+Normalizes Twitch IRC CLEARMSG, CLEARCHAT and USERNOTICE and Kick public realtime deletion/clear/ban/unban/subscription/gift/host aliases. Adds optional Kick chatroom gift subscription, cross-feed deduplication and bounded tombstones to prevent deleted messages from returning through backfill. Deleted text is removed, not exposed. Adds compact event labels and a green verified icon fallback; prefers native badge artwork and honors hidden badge metadata. Sources: Twitch IRC documentation; public Kick event descriptions in kicksdk/docs/KICK.md and streamer-bot-kick-socket/docs/WEBSOCKET-EVENTS.md. Implementation is original; no third-party code copied. Kick realtime delivery is unofficial and event completeness is not guaranteed; live validation required. Twitch unban events are not available through anonymous IRC.

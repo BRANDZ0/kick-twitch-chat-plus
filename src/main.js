@@ -215,7 +215,7 @@
       },
       onSystem: (entry) => {
         if (myGeneration !== generation || !pane) return;
-        if (entry && entry.text) pane.system(entry);
+        if (entry) pane.handleEvent(entry,'irc');
       },
       onDelete: (id) => {
         if (myGeneration !== generation || !pane) return;
@@ -278,8 +278,7 @@
       },
       onSystem: (eventName, data) => {
         if (myGeneration !== generation || !pane) return;
-        const text = describeKickSystem(eventName, data);
-        if (text) pane.system({ src: "kick", text });
+        const entry=KTW.chatEvents.kick(eventName,data);if(entry)pane.handleEvent(entry,'centrifugo');
       },
     });
     if (myGeneration !== generation) return;
@@ -308,8 +307,9 @@
         pane.clearSource("kick");
         pane.system({ src: "kick", text: "Kick chat was cleared" });
       },
-      onSystem: () => {
-        // The Centrifugo feed owns system events; ignore the duplicate sidecar.
+      onSystem: (eventName,data) => {
+        if(myGeneration!==generation||!pane)return;
+        const entry=KTW.chatEvents.kick(eventName,data);if(entry)pane.handleEvent(entry,'pusher');
       },
     });
     pusher.start();
@@ -321,23 +321,6 @@
     else setStatus("kick", "connecting");
   }
 
-  function describeKickSystem(eventName, data) {
-    if (!data || typeof data !== "object") return null;
-    const name = data.username || (data.user && data.user.username) || data.gifter_username;
-    switch (eventName) {
-      case "App\\Events\\SubscriptionEvent":
-        return name ? `${name} subscribed` : null;
-      case "App\\Events\\GiftedSubscriptionsEvent": {
-        const count =
-          (Array.isArray(data.gifted_usernames) && data.gifted_usernames.length) ||
-          data.quantity ||
-          1;
-        return `${name || "Someone"} gifted ${count} subscription${count === 1 ? "" : "s"}`;
-      }
-      default:
-        return null;
-    }
-  }
 
   function route(force) {
     const slug = parseKickSlug(location.pathname);
