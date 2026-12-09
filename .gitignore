@@ -1,0 +1,17 @@
+research/
+.chrome-profile/
+*.log
+tool-results/
+
+# packaging
+*.pem
+keys/
+dist/pack-profile/
+dist/
+research_*.png
+dist/
+body*.json
+hdr*.txt
+tools/raw-*.png
+tools/screenshot-*.html
+tools/.chrome-*
