@@ -12,11 +12,20 @@
   if(!options&&!stream)return;
   (async()=>{
    if(action==='open-options'){if(!stream)throw Error('Action not allowed');await chrome.runtime.openOptionsPage();return {ok:true};}
+   if(action==='configure-twitch'){if(!options)throw Error('Action not allowed');return KTWDirect.configure(m.clientId);}
+   if(action==='login'&&m.platform==='twitch'&&m.mode!=='companion'){if(!options)throw Error('Action not allowed');return KTWDirect.login();}
+   if(action==='logout'&&m.platform==='twitch'&&m.mode!=='companion'){if(!options)throw Error('Action not allowed');return KTWDirect.logout();}
    if(action==='pair'){if(!options||!(/^[a-f0-9]{64}$/.test(m.key)))throw Error('Enter the 64-character key from your companion terminal.');try{await bridge('status',m.key);}catch(e){throw Error(e.status===403?'That key is invalid or expired. Copy the current key from the terminal.':'Cannot reach the local companion. Start it first.');}await chrome.storage.session.set({ktw2Key:m.key});return {ok:true};}
    if(action==='unpair'){if(!options)throw Error('Action not allowed');await chrome.storage.session.remove('ktw2Key');return {ok:true};}
    if(!['status','login','logout','send','emotes'].includes(action)||(!options&&['login','logout'].includes(action))||(options&&['send','emotes'].includes(action)))throw Error('Action not allowed');
    const {ktw2Key}=await chrome.storage.session.get('ktw2Key');
-   if(action==='status'){if(!ktw2Key)return {bridgeState:'unpaired',accounts:{}};try{const r=await bridge('status',ktw2Key);return {...r,bridgeState:'ready'};}catch(e){return {bridgeState:e.status===403?'invalid':'offline',accounts:{}};}}
+   if(action==='status'){
+     let direct={account:null,configured:false,redirect:''};try{direct=await KTWDirect.status();}catch{}
+     let result={bridgeState:'unpaired',accounts:{}};
+     if(ktw2Key){try{result={...await bridge('status',ktw2Key),bridgeState:'ready'};}catch(e){result.bridgeState=e.status===403?'invalid':'offline';}}
+     return {...result,directTwitch:direct,accounts:{...result.accounts,...(direct.account?{twitch:direct.account}:{})}};
+   }
+   if(stream&&m.platform==='twitch'&&['send','emotes'].includes(action)){const direct=await KTWDirect.route(action,m);if(direct)return direct;}
    if(!ktw2Key)throw Error('Pair the local companion in Accounts first.');
    return await bridge(action,ktw2Key,m);
   })().then(reply,e=>reply({error:e.message||'Companion unavailable'}));return true;
