@@ -161,7 +161,7 @@
     return img;
   }
 
-  function appendWords(container, text, source) {
+  function appendWords(container, text, source, cheerState=null) {
     if (!text) return;
     const parts = text.split(/(\s+)/);
     for (const part of parts) {
@@ -170,6 +170,10 @@
         container.appendChild(document.createTextNode(part));
         continue;
       }
+      const metrics=globalThis.KTWStreamMetrics,link=metrics.urlFor(part);
+      if(link){const a=el('a','ktw-chat-link',link.text);a.href=link.href;a.target='_blank';a.rel='noopener noreferrer ugc';a.referrerPolicy='no-referrer';container.append(a);if(link.tail)container.append(document.createTextNode(link.tail));continue;}
+      const cheer=source==='twitch'&&cheerState?metrics.cheerToken(part,cheerState.remaining,KTW.cheerCatalog||{}):null;
+      if(cheer){cheerState.remaining-=cheer.amount;const wrap=el('span','ktw-cheermote'),img=emoteImage(cheer.url,part),amount=el('span','ktw-cheer-amount',String(cheer.amount));amount.style.color=cheer.color;wrap.title=cheer.amount+' Bits';img.addEventListener('error',()=>wrap.replaceWith(document.createTextNode(part)),{once:true});wrap.append(img,amount);container.append(wrap);continue;}
       const emote = KTW.sevenTVEmote ? KTW.sevenTVEmote(part, source) : null;
       container.appendChild(emote || document.createTextNode(part));
     }
@@ -189,11 +193,11 @@
     appendWords(container, content.slice(last), "kick");
   }
 
-  function twitchText(container, text, emotes) {
-    let cursor = 0;
+  function twitchText(container, text, emotes,bits) {
+    let cursor = 0;const cheerState={remaining:Number.isSafeInteger(bits)&&bits>0?bits:0};
     for (const emote of emotes || []) {
       if (emote.start < cursor || emote.end < emote.start) continue;
-      appendWords(container, text.slice(cursor, emote.start), "twitch");
+      appendWords(container, text.slice(cursor, emote.start), "twitch",cheerState);
       const name = text.slice(emote.start, emote.end + 1);
       container.appendChild(
         emoteImage(
@@ -203,12 +207,12 @@
       );
       cursor = emote.end + 1;
     }
-    appendWords(container, text.slice(cursor), "twitch");
+    appendWords(container, text.slice(cursor), "twitch",cheerState);
   }
 
   KTW.renderMessageText = function renderMessageText(msg) {
     const fragment = document.createDocumentFragment();
-    if (msg.src === "twitch") twitchText(fragment, msg.text || "", msg.emotes);
+    if (msg.src === "twitch") twitchText(fragment, msg.text || "", msg.emotes,msg.bits);
     else kickText(fragment, msg.content || "");
     return fragment;
   };
@@ -256,6 +260,7 @@
     {
       line.appendChild(el("span", "ktw-ts", timeFormat.format(new Date(msg.ts))));
     }
+    if(msg.src==="twitch"&&msg.bits>0)line.appendChild(pill("◆ "+msg.bits.toLocaleString(),msg.bits+" Bits cheered","bits"));
     if (settings.showBadges) {
       const badges = el("span", "ktw-badges");
       badges.appendChild(msg.src === "twitch" ? twitchBadges(msg.user) : kickBadges(msg.user));

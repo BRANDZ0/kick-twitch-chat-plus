@@ -298,7 +298,7 @@
           break;
         case "USERNOTICE": { const e=KTW.chatEvents.twitchNotice(tags,trailing);if(e)this.onSystem(e);break; }
         case "CLEARCHAT": this.onSystem(KTW.chatEvents.twitchClear(tags,trailing));break;
-        case "CLEARMSG": if(tags["target-msg-id"])this.onSystem({src:"twitch",kind:"delete",messageId:tags["target-msg-id"],ts:Number(tags["tmi-sent-ts"])||Date.now()});break;
+        case "CLEARMSG": if(tags["target-msg-id"])this.onSystem({src:"twitch",kind:"delete",messageId:tags["target-msg-id"],user:tags.login||"",ts:Number(tags["tmi-sent-ts"])||Date.now()});break;
         case "NOTICE":
           if (trailing && /channel|error|banned|suspended/i.test(trailing)) {
             this.onStatus("error", trailing);

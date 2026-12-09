@@ -13,6 +13,18 @@
     for(let p=host.parentElement,i=0;p&&p!==document.body&&i<7;p=p.parentElement,i++){const controls=[...p.querySelectorAll(inputSelector)].filter(n=>!host.contains(n));for(const n of controls){const r=n.getBoundingClientRect();if(r.width>80&&r.height>0&&r.left<right&&r.right>left&&r.top>top+60)bottom=Math.min(bottom,r.top-4);}if(controls.length)break;}
     return {left,top,width:Math.max(0,right-left),height:Math.max(0,bottom-top)};
   };
+  const layers=".seventv-chat-list,seventv-chat-list,.chat-scrollable-area__message-container,[data-test-selector='chat-scrollable-area__message-container'],[data-a-target='chat-scroller']";
+  KTW.syncNativeMessages=function(pane,enabled){
+   const {host,root}=pane,next=new Set();
+   if(enabled&&host?.isConnected&&root.isConnected){const h=host.getBoundingClientRect();const add=n=>{if(n.isConnected&&!n.closest('#ktw-pane')&&!n.contains(root)&&!n.querySelector(inputSelector)&&!n.querySelector('[data-test-selector="chat-input-buttons-container"],[data-a-target*="pinned" i],[data-test-selector*="pinned" i]'))next.add(n);};
+    if(host.matches(layers))add(host);for(const n of host.querySelectorAll(layers))add(n);
+    for(let p=host.parentElement,i=0;p&&p!==document.body&&i<6;p=p.parentElement,i++){if(p.getBoundingClientRect().width>h.width+100)break;for(const n of p.querySelectorAll(layers)){const r=n.getBoundingClientRect();if(r.width>=80&&Math.abs(r.left-h.left)<65&&Math.abs(r.right-h.right)<65&&r.bottom>h.top&&r.top<h.bottom+120)add(n);}}
+   }
+   if(!next.size)delete root.dataset.ktwHideNativeMessages;
+   for(const n of pane.nativeMessageLayers||[])if(!next.has(n))n.classList.remove('ktw-native-message-layer');
+   for(const n of next)if(!n.classList.contains('ktw-native-message-layer'))n.classList.add('ktw-native-message-layer');
+   pane.nativeMessageLayers=next;if(next.size)root.dataset.ktwHideNativeMessages='true';
+  };
   KTW.findChatHost=function(platform,current){
     for(const sel of selectors[platform]||[]){
       const nodes=[...document.querySelectorAll(sel)].filter(visible);

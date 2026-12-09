@@ -199,6 +199,7 @@
       const r = KTW.chatViewport(this.host);
       const shown = r.width >= 100 && r.height >= 60;
       this.root.hidden = !shown;
+      KTW.syncNativeMessages?.(this,shown&&!this.native);
       if (!shown) return;
       const next = [r.left,r.top,r.width,this.native?30:r.height].map(Math.round).join(",");
       if (next === this.viewportKey) return;
@@ -208,6 +209,7 @@
     }
 
     detach() {
+      if(this.portal)KTW.syncNativeMessages?.(this,false);
       this.resizeObserver?.disconnect();
       this.resizeObserver = null;
       if (this.viewportListener) {
@@ -390,6 +392,7 @@
     handleEvent(entry,feed) {
       if(!entry||!['kick','twitch'].includes(entry.src)||!this.events.accept(entry,feed))return;
       this.events.apply(entry);
+      this.recordModeration?.(entry);
       this.history.moderate(entry);
       if(entry.kind==='delete'){
         const row=this.list.querySelector('.ktw-row[data-src="'+entry.src+'"][data-msg-id="'+CSS.escape(String(entry.messageId))+'"]');

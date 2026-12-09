@@ -1,4 +1,4 @@
-importScripts('direct-auth.js','kick-auth.js','bridge-worker.js');
+importScripts('stream-metrics.js','direct-auth.js','kick-auth.js','bridge-worker.js');
 // Service worker: resolves Twitch's global badge images (set/version -> CDN URL)
 // because content scripts cannot make cross-origin requests to the GQL endpoint.
 // Channel-specific badges (subscriber/founder/...) have per-channel artwork that
@@ -168,8 +168,25 @@ async function fetchBadges() {
   return map;
 }
 
+const metricCache=new Map(),metricPending=new Map();
+async function streamMetric(kind,p,raw){
+ const V=KTWStreamMetrics,c=V.slug(p,raw);if(!['kick','twitch'].includes(p)||!c)return V.result('unavailable');
+ const key=kind+':'+p+':'+c,hit=metricCache.get(key);if(hit&&Date.now()-hit.at<(kind==='cheer'?300000:55000))return hit.value;
+ if(metricPending.has(key))return metricPending.get(key);if(metricPending.size>=12)return V.result('unavailable');
+ const job=(async()=>{
+  if(kind==='cheer'){try{return {catalog:V.normalizeCheermotes(await KTWDirect.cheermotes(c))};}catch{return {catalog:{}};}}
+  if(p==='kick'){const r=await fetch('https://kick.com/api/v2/channels/'+encodeURIComponent(c),{headers:{Accept:'application/json'},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Unavailable');return V.kick(await r.json(),c);}
+  try{const v=await KTWDirect.viewerCount(c);if(v&&v.state!=='unavailable')return v;}catch{}
+  const r=await fetch(GQL_URL,{method:'POST',headers:{'Client-ID':GQL_CLIENT_ID,'Content-Type':'application/json'},body:JSON.stringify({query:'query ChatPlusViewers($login:String!){user(login:$login){login stream{viewersCount}}}',variables:{login:c}}),credentials:'omit',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Unavailable');return V.twitchGql(await r.json(),c);
+ })().catch(()=>V.result('unavailable')).then(value=>{metricCache.delete(key);metricCache.set(key,{at:Date.now(),value});while(metricCache.size>80)metricCache.delete(metricCache.keys().next().value);return value;}).finally(()=>metricPending.delete(key));metricPending.set(key,job);return job;
+}
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!message || typeof message.type !== "string") return undefined;
+  if(['ktw:viewer-count','ktw:cheermotes'].includes(message.type)){
+    let stream=false;try{stream=_sender.frameId===0&&['https://kick.com','https://www.kick.com','https://www.twitch.tv'].includes(new URL(_sender.url).origin);}catch{}
+    if(!stream)return;
+    const cheer=message.type==='ktw:cheermotes';streamMetric(cheer?'cheer':'viewers',cheer?'twitch':message.platform,message.channel).then(value=>sendResponse({ok:true,...value}),()=>sendResponse({ok:false}));return true;
+  }
   if (message.type === "ktw:twitch-badges") {
     fetchBadges()
       .then((map) => sendResponse({ ok: true, map }))

@@ -57,6 +57,8 @@ jobs:
         run: |
           browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           node tests/composer-browser.test.mjs "$browser"
+      - name: Test viewer, link and Cheermote parsing
+        run: node --test tests/stream-metrics.test.mjs
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail

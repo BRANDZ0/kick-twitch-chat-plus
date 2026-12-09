@@ -231,3 +231,7 @@ Removes the redundant platform/account row and persistent connected notice from 
 ## 1.5.12 — Reliable Twitch action-row detection and first-run composer
 
 Finds Twitch's native chat-input buttons independently of its text input, including when the native input has been replaced. Adds a small Connect action to the existing footer until both accounts are connected. Explicit Twitch selection opens the extension composer even on Twitch; closing restores the native editor. Twitch global emotes load independently from user-specific entitlements and late 7TV sets are refreshed. No new OAuth scopes. Browser fixtures and mocked account tests are not a live signed-in test.
+
+## 1.5.13 — Cross-platform viewers, rich cheers, links and moderation activity
+
+Linked live viewer count next to the native metric, with active chatters separate. One-minute polling, official Twitch Helix when authorized, public metadata fallback. Native Twitch message layers made transparent during merged mode. Genuine Bits messages render animated Cheermotes using official channel catalog when available and standard Cheer fallback. HTTP(S) and www links are clickable. Settings → Moderation activity: up to 200 observed events, platform filters; not a privileged audit log. Original implementation based on Twitch docs, Chatterino, FriendlyChatExtension, Kixo and KickSDK. No new permissions. Live testing remains necessary.

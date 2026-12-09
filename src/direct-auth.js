@@ -31,6 +31,8 @@
    if(!all.size&&failure)throw failure;return {emotes:[...all.values()]};
   }
  globalThis.KTWDirect={
+  async viewerCount(channel){const s=await current();if(!s)return null;return KTWStreamMetrics.twitchHelix(await api(s,'streams?user_login='+encodeURIComponent(channel)),channel);},
+  async cheermotes(channel){const s=await current();if(!s)return null;const id=await broadcaster(s,channel);return api(s,'bits/cheermotes?broadcaster_id='+encodeURIComponent(id));},
   async status(){const s=await current();return {account:s?.name||null,configured:validClient(await clientId()),redirect:chrome.identity.getRedirectURL('twitch')};},
   async configure(id){if(RELEASE_CLIENT_ID)throw Error('Publisher application is configured.');if(!validClient(id))throw Error('Enter the public Twitch client ID.');epoch++;return serial(async()=>{await clear();await chrome.storage.local.set({[clientKey]:id});return {ok:true};});},
   login,async logout(){epoch++;return serial(async()=>{const s=await read();await clear();if(s){try{await fetch('https://id.twitch.tv/oauth2/revoke',{method:'POST',body:new URLSearchParams({client_id:s.clientId,token:s.token}),redirect:'error',signal:AbortSignal.timeout(10000)});}catch{}}return {ok:true};});},
