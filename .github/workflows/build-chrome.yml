@@ -10,6 +10,7 @@ on:
       - 'icons/**'
       - 'ktw2-options.*'
       - 'bridge/**'
+      - 'tests/**'
       - '.github/workflows/build-chrome.yml'
 permissions:
   contents: read
@@ -26,6 +27,8 @@ jobs:
           node-version: '22'
       - name: Validate message logic
         run: node --test bridge/logic.test.mjs
+      - name: Test chat host selection and replacement
+        run: node --test tests/chat-host.test.mjs
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail
