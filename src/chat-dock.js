@@ -15,7 +15,7 @@
   const {host,input}=layout;
   for(let p=input.parentElement,i=0;p&&p!==document.body&&i<8;p=p.parentElement,i++){
    const b=rect(p),h=rect(host);
-   if(b.width>h.width+110||b.height>window.innerHeight+120)break;
+   if(b.width>h.width+110)break;
    const rows=[...p.querySelectorAll(twitchActions)].filter(n=>!own(n)&&!host.contains(n)&&!n.contains(host)&&!n.contains(input)&&!n.querySelector(generic)&&n.querySelector('[data-a-target="chat-send-button"]'));
    if(rows.length===1)return rows[0];
    if(rows.length>1)return null;
@@ -74,6 +74,22 @@
  function locate(host,platform,previous=null){
   if(!host?.isConnected)return null;const h=rect(host);if(h.width<100)return null;
   if(platform==='kick'){const known=knownKick(host,previous);if(known)return known;}
+  if(platform==='twitch'){
+   // Verified Twitch footer may sit in a tall scroll/portal column. Require a
+   // matching native input and its own send row, not a viewport-height guess.
+   for(let p=host.parentElement,i=0;p&&p!==document.body&&i<10;p=p.parentElement,i++){
+    const b=rect(p);if(b.width>h.width+110)break;
+    const inputs=[...p.querySelectorAll('[data-a-target="chat-input"],[data-test-selector="chat-input"]')].filter(n=>!own(n)&&!host.contains(n)&&!n.contains(host));
+    for(const candidate of inputs){
+     const r=rect(candidate);
+     if(candidate!==previous?.input&&!(r.width>=80&&r.height>0&&r.right>=h.left&&r.left<=h.right&&r.top>=h.top))continue;
+     const input=candidate.matches(generic)?candidate:candidate.querySelector(generic)||candidate;
+     const layout={input,scope:p,column:null,host,platform};
+     const actions=twitchActionRow(layout);
+     if(actions&&p.contains(actions))return layout;
+    }
+   }
+  }
   let input=null,scope=null;
   for(let p=host.parentElement,i=0;p&&p!==document.body&&i<9;p=p.parentElement,i++){
    const b=rect(p);if(!fit(b,h)||b.height>window.innerHeight+120)break;
