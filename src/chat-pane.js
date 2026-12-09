@@ -167,6 +167,7 @@
           if (this.following && this.root.isConnected) this.scrollToBottom(false);
         });
       }
+      this.root.__ktw2?.syncNative();
       return this.root.isConnected;
     }
 

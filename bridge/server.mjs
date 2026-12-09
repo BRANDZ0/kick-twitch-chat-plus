@@ -31,7 +31,7 @@ const server=http.createServer(async(req,res)=>{try{
  }
  if(req.method==='GET'&&url.pathname==='/connected'){res.writeHead(200,{'content-type':'text/plain','cache-control':'no-store','referrer-policy':'no-referrer'});return res.end('Account connected. Close this tab and refresh the extension settings.');}
  if(req.method!=='POST'||!authenticated(req))throw fail('Unauthorized bridge request',403);
- const b=await body(req);if(url.pathname==='/status')return json(res,200,{accounts:Object.fromEntries([...sessions].map(([p,s])=>[p,s.user.name]))});
+ const b=await body(req);if(url.pathname==='/status')return json(res,200,{accounts:Object.fromEntries([...sessions].map(([p,s])=>[p,s.user.name])),configured:Object.fromEntries(Object.entries(configs).map(([p,c])=>[p,Boolean(c.id&&c.secret)]))});
  const p=b.platform,c=platform(p);
  if(url.pathname==='/login'){if(!c.id||!c.secret)throw fail(`Configure ${p} app credentials first.`);for(const [k,v] of pending)if(v.p===p||v.expires<Date.now())pending.delete(k);const state=random(),verifier=random();pending.set(state,{p,verifier,expires:Date.now()+600000});const q=new URLSearchParams({client_id:c.id,response_type:'code',...(p==='kick'?{redirect:'127.0.0.1'}:{}),redirect_uri:c.redirect,scope:c.scopes,state,...(p==='kick'?{code_challenge:createHash('sha256').update(verifier).digest('base64url'),code_challenge_method:'S256'}:{})});return json(res,200,{url:c.auth+'?'+q});}
  if(url.pathname==='/logout'){await locked(p,async()=>{sessions.delete(p);cache.clear();for(const [k,v] of pending)if(v.p===p)pending.delete(k);});return json(res,200,{ok:true});}

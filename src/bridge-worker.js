@@ -1,17 +1,24 @@
-// Runs in the extension's service worker. Never returns credentials to a web page.
+// Account state and message requests remain in the extension worker.
 (() => {
  const url='http://127.0.0.1:18743';
+ async function bridge(action,key,m={}){
+   const r=await fetch(url+'/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-KTW-Key':key},body:JSON.stringify({platform:m.platform,channel:m.channel,text:m.text,replyId:m.replyId}),redirect:'error',signal:AbortSignal.timeout(action==='status'?3500:45000)});
+   const j=await r.json();if(!r.ok)throw Object.assign(Error(j.error||'Bridge HTTP '+r.status),{status:r.status});return j;
+ }
  chrome.runtime.onMessage.addListener((m,s,reply)=>{
   if(typeof m?.type!=='string'||!m.type.startsWith('ktw2:'))return;
-  const action=m.type.slice(5); const options=s.url===chrome.runtime.getURL('ktw2-options.html');
+  const action=m.type.slice(5),options=s.url===chrome.runtime.getURL('ktw2-options.html');
   let stream=false;try{const u=new URL(s.url);stream=s.frameId===0&&['https://kick.com','https://www.kick.com','https://www.twitch.tv'].includes(u.origin);}catch{}
   if(!options&&!stream)return;
   (async()=>{
-    if(action==='open-options'){if(!stream)throw Error('Action not allowed');await chrome.runtime.openOptionsPage();return {ok:true};}
-    if(action==='pair'){if(!options||!(/^[a-f0-9]{64}$/.test(m.key)))throw Error('Invalid pairing key');await chrome.storage.session.set({ktw2Key:m.key});return {ok:true};}
-    if(!['status','login','logout','send','emotes'].includes(action)||(!options&&['login','logout'].includes(action))||(options&&['send','emotes'].includes(action)))throw Error('Action not allowed');
-    const {ktw2Key}=await chrome.storage.session.get('ktw2Key');if(!ktw2Key)throw Error('Pair the local bridge in extension options first.');
-    const r=await fetch(`${url}/${action}`,{method:'POST',headers:{'Content-Type':'application/json','X-KTW-Key':ktw2Key},body:JSON.stringify({platform:m.platform,channel:m.channel,text:m.text,replyId:m.replyId}),redirect:'error',signal:AbortSignal.timeout(45000)});const j=await r.json();if(!r.ok)throw Error(j.error||`Bridge HTTP ${r.status}`);return j;
-  })().then(reply,e=>reply({error:e.message||'Bridge unavailable'}));return true;
+   if(action==='open-options'){if(!stream)throw Error('Action not allowed');await chrome.runtime.openOptionsPage();return {ok:true};}
+   if(action==='pair'){if(!options||!(/^[a-f0-9]{64}$/.test(m.key)))throw Error('Enter the 64-character key from your companion terminal.');try{await bridge('status',m.key);}catch(e){throw Error(e.status===403?'That key is invalid or expired. Copy the current key from the terminal.':'Cannot reach the local companion. Start it first.');}await chrome.storage.session.set({ktw2Key:m.key});return {ok:true};}
+   if(action==='unpair'){if(!options)throw Error('Action not allowed');await chrome.storage.session.remove('ktw2Key');return {ok:true};}
+   if(!['status','login','logout','send','emotes'].includes(action)||(!options&&['login','logout'].includes(action))||(options&&['send','emotes'].includes(action)))throw Error('Action not allowed');
+   const {ktw2Key}=await chrome.storage.session.get('ktw2Key');
+   if(action==='status'){if(!ktw2Key)return {bridgeState:'unpaired',accounts:{}};try{const r=await bridge('status',ktw2Key);return {...r,bridgeState:'ready'};}catch(e){return {bridgeState:e.status===403?'invalid':'offline',accounts:{}};}}
+   if(!ktw2Key)throw Error('Pair the local companion in Accounts first.');
+   return await bridge(action,ktw2Key,m);
+  })().then(reply,e=>reply({error:e.message||'Companion unavailable'}));return true;
  });
 })();
