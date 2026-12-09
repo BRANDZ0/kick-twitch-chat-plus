@@ -6,7 +6,7 @@
 
 **Read, send and reply across Kick and Twitch without leaving your current stream.**
 
-![Version](https://img.shields.io/badge/version-1.3.0-9147ff)
+![Version](https://img.shields.io/badge/version-1.3.3-9147ff)
 ![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-53fc18)
 ![Status](https://img.shields.io/badge/status-private%20prototype-64748b)
 
@@ -125,6 +125,15 @@ docs/              Interface concept, screenshot and upstream attribution
 ktw2-options.html  Account pairing and login
 manifest.json      Chrome MV3 extension configuration
 ```
+
+## 1.3.3 beta changes
+
+- Detects Twitch native and 7TV message containers; remounts after chat replacement.
+- Keeps the native composer available while disconnected; opens the compact merged composer when connected and requested.
+- Verifies the pairing key before saving; detects offline or expired pairing and refreshes on tab focus.
+- Adds a guided Accounts page with per-platform connection states.
+
+These changes still require live browser testing, particularly with 7TV enabled.
 
 ## Roadmap and limitations
 
