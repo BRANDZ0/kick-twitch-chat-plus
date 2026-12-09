@@ -1,33 +1,17 @@
 # Privacy policy — Kick + Twitch Chat Plus
 
-Publisher: BRANDZ0  
-Last updated: December 9, 2026
+Publisher: BRANDZ0. Updated December 9, 2026.
 
-## Purpose
+The extension combines live Kick and Twitch chats. Reading does not require account authorization. Optional sending and replying use official OAuth.
 
-Kick + Twitch Chat Plus combines live chat from Kick and Twitch and supports optional authorized messages and replies. Reading merged chat does not require connecting an account. Sending requires user authorization. Twitch supports direct browser OAuth once the publisher app is registered; Kick uses the optional local companion in the current development build.
+The extension processes public chat messages, usernames, account and channel identifiers, badges, emotes and reply metadata. It reads supported channel URLs to find the chat, not to build browsing history. Display preferences, channel mappings and minimized controls are saved in browser storage; Chrome Sync may synchronize preferences. Public emote and badge caches are stored locally. Chat and unsent drafts are held in page memory.
 
-## Data handled and purpose
+When users authorize Twitch or Kick, access and refresh tokens and account identity are held in extension session storage. They are not exposed to the streaming page. The extension requests only permissions for chat sending, account identity, channel lookup and available emotes. It does not ask for platform passwords. Sending and replies transmit messages and reply identifiers to the chosen platform.
 
-- Platform usernames, account and channel identifiers, badges, chat messages, reply metadata and emotes are processed to display chat and route messages correctly. The extension reads the current channel URL on supported streaming sites to identify the channel; it does not maintain a browsing history.
-- When users choose to send, their message and optional parent message ID are transmitted to the local companion and the selected platform. The platform may retain or publicly display the message under its own policies.
-- The extension stores display preferences, collapsed composer state and channel mappings in Chrome sync storage; if Chrome Sync is enabled, these settings can sync through Google. Public badge and emote caches are stored locally. Chat rows and unsent drafts are held in page memory, not intentionally stored in a persistent chat archive.
-- Direct Twitch OAuth stores the access and refresh tokens, account ID/name, expiration and validation timestamp in extension session storage; the public client ID is stored in extension local storage. The extension sends the token only to Twitch's official authorization and API servers. A temporary pairing key is stored in extension session storage. The optional companion keeps OAuth tokens and connected account identity in process memory. Developer application credentials supplied by the user reside in the companion's local configuration file until the user deletes it. Authorization takes place on official platform login pages. The extension does not request platform passwords.
+Kick authorization exchanges a short-lived authorization code and PKCE verifier, or a refresh token, through the publisher's HTTPS Cloudflare Worker at kick-twitch-chat-auth.alexgoat07.workers.dev. The Worker forwards the exchange to Kick and returns tokens to the browser. The publisher client secret stays on Cloudflare. The Worker code does not intentionally persist credentials or chat messages, and does not receive chat messages. Cloudflare and the platforms may process network metadata and operational logs; credential payloads must not be logged. The Twitch extension communicates directly with Twitch for authorization.
 
-## Network requests and sharing
+Chat reading uses Kick, Twitch, their realtime services and image CDNs, and 7TV. Those services may receive ordinary network metadata and requested channel identifiers. Some browser requests to Kick may automatically include existing cookies; the extension does not intentionally extract them. Third-party privacy policies apply.
 
-The extension communicates with Kick and Twitch APIs, chat services, their image CDNs, Kick's realtime/Pusher services, and 7TV APIs/CDNs to obtain channel metadata, chat messages, emotes and badges. These services can receive channel identifiers, normal network metadata such as IP addresses, and data needed to perform the requested functionality. Some Kick requests may include existing Kick session cookies automatically through the browser; the extension does not intentionally read or store those cookies.
+The publisher does not sell data or use it for advertising, unrelated purposes, creditworthiness or lending. Data is used for the stated extension purpose and necessary operation. Disconnect clears the local session; revoke authorization in the platform's own account settings to invalidate access. Browser restart clears session storage. Uninstalling or clearing extension data removes local preferences and caches, subject to Chrome Sync settings.
 
-For Kick sending, the extension communicates with the companion at http://127.0.0.1:18743, on the user's own computer. The companion exchanges OAuth credentials and submits messages to the official Kick or Twitch APIs over HTTPS. No developer-operated remote chat relay or analytics service is included in the current implementation.
-
-Third-party services handle requests according to their own privacy policies. The publisher does not sell user data, use it for advertising, or use it for creditworthiness or lending purposes. Data is used for the extension's stated purpose and necessary operation, consistent with the Chrome Web Store User Data Policy and Limited Use requirements.
-
-## Retention and user controls
-
-Closing or navigating away from a stream clears its in-memory chat and drafts. Restarting the companion clears its in-memory tokens and requires reconnecting. Disconnect in Accounts to forget a local session, and revoke the application's access in platform account settings if desired. Browser settings and caches can be removed by clearing extension data or uninstalling it; synced settings are subject to Chrome Sync controls. Delete the companion's local configuration file when it is no longer needed.
-
-## Changes and contact
-
-This policy will be updated before changes to data handling are released. Contact the publisher using the support contact on the Chrome Web Store listing once it is available.
-
-This policy describes the current experimental extension and companion. Live integration testing and release review are still pending.
+Contact the publisher using the Chrome Web Store support contact when available. The hosted Kick authorization implementation is under development and requires deployment and end-to-end testing before public release.

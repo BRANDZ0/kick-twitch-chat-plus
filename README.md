@@ -6,7 +6,7 @@
 
 **Read, send and reply across Kick and Twitch without leaving your current stream.**
 
-![Version](https://img.shields.io/badge/version-1.4.3-9147ff)
+![Version](https://img.shields.io/badge/version-1.4.4-9147ff)
 ![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-53fc18)
 ![Status](https://img.shields.io/badge/status-private%20prototype-64748b)
 
@@ -163,3 +163,7 @@ The cross-platform controls can be minimized with the arrow at their right edge.
 ## Version 1.4.3
 
 The publisher's public Twitch application ID is built in. Users can click Connect Twitch directly without entering a client ID. The registered redirect URI must match the installed extension ID; the Web Store item and unpacked development install have separate redirect URIs. Live authorization testing is still required. Kick hosting is not yet configured.
+
+## 1.4.4 — Hosted Kick authorization
+
+Both account buttons now use official OAuth. Kick's token exchange Worker must be deployed using [the deployment guide](cloudflare/README.md). No local companion is required in this version. Older companion instructions above are historical and do not apply to this build. Kick requires the official Chrome Web Store extension ID; use the public manifest key for unpacked tests. Live testing and public release remain pending.
