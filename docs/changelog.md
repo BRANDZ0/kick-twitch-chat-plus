@@ -83,3 +83,7 @@ Linked live viewer count next to the native metric, with active chatters separat
 ## 1.5.14 — Moderation timeline
 
 Settings → Moderation activity now shows structured action cards with target, actor when explicitly supplied, timestamps, timeout duration, reason/rules when supplied, AI moderation flag, platform and action filters, search and expandable context. Captures up to 20 preceding locally received messages plus the deleted message before moderation removes normal chat history; no remote historical lookup. Bounded to 200 events per session, cleared on channel reset and context purged on platform chat clear. Exact event/message IDs allow late metadata enrichment without guessing actor identities. Twitch anonymous IRC cannot identify moderators; authorized EventSub moderation access is not added in this release. References: Chatterino moderation/usercard, KickLib, KickSDK live event catalog, Twitch EventSub channel.moderate docs. Original implementation.
+
+## 1.5.15–1.5.16 — Branding and store preparation
+
+New compact graphite theme, direct account access from the toolbar popup, corrected project links and README illustrations. Fix moderation-panel outside-click handling when a control re-renders itself during the click. Browser regression covers this interaction.

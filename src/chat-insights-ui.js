@@ -32,7 +32,8 @@
    e.preventDefault();e.stopPropagation();this.insightTrigger=link;this.insightMode={type:'user',src:msg.src,user:msg.user};this.renderInsights();
   });
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden){e.stopPropagation();this.closeInsights();}});
-  this.insightOutside=e=>{if(!card.hidden&&!card.contains(e.target)&&!badge.contains(e.target)&&!e.target.closest?.('#ktw-pane .ktw-user'))this.closeInsights(false);};
+  // A context button can be replaced during its own click. Use the original event path.
+  this.insightOutside=e=>{const path=e.composedPath();if(!card.hidden&&!path.includes(card)&&!path.includes(badge)&&!path.includes(this.menu)&&!e.target.closest?.('#ktw-pane .ktw-user'))this.closeInsights(false);};
   this.activeSnapshot=()=>{const c=this.history.counts();return Object.fromEntries(['kick','twitch'].map(p=>{const state=root.querySelector('.ktw-status[data-who="'+p+'"]')?.dataset.state;return [p,state==='live'?c[p]:null];}));};
   this.updateInsightCounts=()=>{const c=this.activeSnapshot();const value=p=>c[p]===null?'—':c[p].toLocaleString();for(const [n,p] of [[k,'kick'],[t,'twitch']]){const next=platform(p)+' '+value(p);if(n.textContent!==next)n.textContent=next;}const label=viewers.title+' · Active chatters in the last 5 minutes: Kick '+value('kick')+', Twitch '+value('twitch')+'. Dash means feed not live. Observed message authors, not viewers.';if(badge.title!==label){badge.title=label;badge.setAttribute('aria-label',label);}};
   return root;
