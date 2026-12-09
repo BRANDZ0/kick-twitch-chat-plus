@@ -167,3 +167,7 @@ The publisher's public Twitch application ID is built in. Users can click Connec
 ## 1.4.4 — Hosted Kick authorization
 
 Both account buttons now use official OAuth. Kick's token exchange Worker must be deployed using [the deployment guide](cloudflare/README.md). No local companion is required in this version. Older companion instructions above are historical and do not apply to this build. Kick requires the official Chrome Web Store extension ID; use the public manifest key for unpacked tests. Live testing and public release remain pending.
+
+## 1.4.7 — Kick authorization in a normal browser tab
+
+Kick now uses a tab-scoped, temporary declarative redirect to an extension-local callback instead of the Chrome Identity popup. The registered Kick callback and deployed token exchange remain unchanged. Twitch authorization is unchanged. This avoids the reported rendering problem in the special popup; a live browser test is required.

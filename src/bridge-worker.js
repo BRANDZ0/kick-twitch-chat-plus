@@ -10,7 +10,7 @@
    if(action==='status'){
     const [t,k]=await Promise.allSettled([KTWDirect.status(),KTWKick.status()]);
     const twitch=t.status==='fulfilled'?t.value:{account:null,configured:true},kick=k.status==='fulfilled'?k.value:{account:null,configured:chrome.runtime.id==='anhfaolnigjnmabfkjejpeppicjpobkp'};
-    return {accounts:{twitch:twitch.account,kick:kick.account},configured:{twitch:twitch.configured,kick:kick.configured},errors:{twitch:t.status==='rejected',kick:k.status==='rejected'}};
+    return {accounts:{twitch:twitch.account,kick:kick.account},configured:{twitch:twitch.configured,kick:kick.configured},errors:{twitch:t.status==='rejected',kick:k.status==='rejected'},kickAuth:{pending:!!kick.pending,message:kick.message||'',error:!!kick.error}};
    }
    if(!['kick','twitch'].includes(m.platform))throw Error('Invalid platform.');
    const api=m.platform==='twitch'?KTWDirect:KTWKick;

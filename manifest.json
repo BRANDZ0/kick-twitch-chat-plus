@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Kick + Twitch Chat Plus",
-  "version": "1.4.6",
+  "version": "1.4.7",
   "description": "Merge Kick and Twitch live chats with emotes, channel mapping and optional cross-platform messaging.",
   "permissions": [
     "storage",
-    "identity"
+    "identity",
+    "declarativeNetRequestWithHostAccess"
   ],
   "host_permissions": [
     "https://gql.twitch.tv/*",
@@ -16,7 +17,8 @@
     "https://api.twitch.tv/*",
     "https://api.kick.com/*",
     "https://id.kick.com/*",
-    "https://kick-twitch-chat-auth.chatplus-connect.workers.dev/*"
+    "https://kick-twitch-chat-auth.chatplus-connect.workers.dev/*",
+    "https://anhfaolnigjnmabfkjejpeppicjpobkp.chromiumapp.org/*"
   ],
   "background": {
     "service_worker": "src/background.js"
@@ -83,5 +85,15 @@
     "128": "icons/icon128.png"
   },
   "options_page": "ktw2-options.html",
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4/Ak9IAihVeRvCAzKO5iQa+heHrAMzaMysHtEa1CwNPpNz5pLOQfcXszTiXPLm9QtpPClkwvBE7WDwke5K+LrZuU1f+5c9gNolKTSGMrX2MnT8wv7O/qLODgNSHPAg0nRAR9AM2Bnn/nYMAa9VqMuFLP4qIBbcVJv9sm+w6LVGiaHPi2ncSogX1CS0dBRB5H14vHtLHVU2AoImdiZELKccC5GI2xPYDT9bTcDiml+StmIJtOx8ryvaWmpgBdn/IEYQ/pPZHb9EgDf7zsesTprMtXxNfzlzJx66wMJXast668y2rgTtMxc7eSHH8qBdP8l/UCdeekkA8Bjm89MSgT2QIDAQAB"
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4/Ak9IAihVeRvCAzKO5iQa+heHrAMzaMysHtEa1CwNPpNz5pLOQfcXszTiXPLm9QtpPClkwvBE7WDwke5K+LrZuU1f+5c9gNolKTSGMrX2MnT8wv7O/qLODgNSHPAg0nRAR9AM2Bnn/nYMAa9VqMuFLP4qIBbcVJv9sm+w6LVGiaHPi2ncSogX1CS0dBRB5H14vHtLHVU2AoImdiZELKccC5GI2xPYDT9bTcDiml+StmIJtOx8ryvaWmpgBdn/IEYQ/pPZHb9EgDf7zsesTprMtXxNfzlzJx66wMJXast668y2rgTtMxc7eSHH8qBdP8l/UCdeekkA8Bjm89MSgT2QIDAQAB",
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "kick-callback.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
 }
