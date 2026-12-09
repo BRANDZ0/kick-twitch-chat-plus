@@ -242,7 +242,7 @@
     if (msg.reply) main.appendChild(replyLine(msg.reply));
 
     const line = el("div", "ktw-line");
-    if (settings.showTimestamps) {
+    {
       line.appendChild(el("span", "ktw-ts", timeFormat.format(new Date(msg.ts))));
     }
     if (settings.showBadges) {

@@ -2,7 +2,7 @@ const DEFAULTS = {
   enabled: true,
   twitchChannel: {},
   kickByTwitch: {},
-  showTimestamps: true,
+  showTimestamps: false,
   showBadges: true,
   tintTwitch: true,
   tintKick: true,
@@ -41,7 +41,7 @@ async function readSettings() {
       stored.kickByTwitch && typeof stored.kickByTwitch === "object"
         ? stored.kickByTwitch
         : {},
-    showTimestamps: stored.showTimestamps !== false,
+    showTimestamps: stored.showTimestamps === true,
     showBadges: stored.showBadges !== false,
     tintTwitch: stored.tintTwitch !== false,
     tintKick: stored.tintKick !== false,

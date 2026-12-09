@@ -179,3 +179,7 @@ Corrects the public Kick application ID against the developer dashboard. The hos
 ## 1.4.9 — Kick token exchange compatibility and diagnostics
 
 Uses explicit form-encoded request bodies and JSON negotiation for Kick OAuth, safely reports fixed diagnostic codes and upstream HTTP status, and handles token parsing and optional refresh rotation. No credential payloads or raw upstream errors are logged or displayed. Live authorization testing is required.
+
+## 1.5.0 — Cleaner composer and platform-aware quick emotes
+
+Adds up to eight frequently used or suggested emotes above the message box, ranked independently by platform and channel. Usage is counted only after successful sends; no message text is persisted. The picker and shortcuts reset on destination changes, and identified native Kick composer/emote strips are suppressed while the extension editor is open and restored when it closes. Timestamps default to off; the existing setting still enables them. Existing account authentication is unchanged. Native DOM compatibility requires live verification.

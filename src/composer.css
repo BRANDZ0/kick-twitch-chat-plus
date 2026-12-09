@@ -34,3 +34,10 @@
 #ktw-pane .ktw2-collapsed .ktw2-tools>:not(.ktw2-collapse):not(.ktw2-collapsed-label){display:none!important}
 #ktw-pane .ktw2-collapsed .ktw2-collapsed-label{display:block}
 #ktw-pane .ktw2-collapsed .ktw2-composer-body{display:none!important}
+
+/* Destination-specific quick emotes above the input; no unused spacer. */
+#ktw-pane .ktw2-quick-emotes{display:flex;gap:4px;align-items:center;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:0;flex:0 0 auto}
+#ktw-pane .ktw2-quick-emotes[hidden]{display:none!important}
+#ktw-pane .ktw2-quick-emotes button{flex:0 0 28px;height:29px;padding:1px;border-color:transparent;background:transparent;display:flex;align-items:center;justify-content:center}
+#ktw-pane .ktw2-quick-emotes button:hover{background:#30323b;border-color:#41434e}
+#ktw-pane .ktw2-quick-emotes img{display:block;max-width:26px;height:25px;object-fit:contain}

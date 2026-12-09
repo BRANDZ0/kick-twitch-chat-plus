@@ -9,7 +9,7 @@
   const DEFAULTS = {
     enabled: true,
     twitchChannel: {},
-    showTimestamps: true,
+    showTimestamps: false,
     showBadges: true,
     tintTwitch: true,
     tintKick: true,
@@ -92,7 +92,7 @@
           stored.twitchChannel && typeof stored.twitchChannel === "object"
             ? stored.twitchChannel
             : {},
-        showTimestamps: stored.showTimestamps !== false,
+        showTimestamps: stored.showTimestamps === true,
         showBadges: stored.showBadges !== false,
         tintTwitch: stored.tintTwitch !== false,
         tintKick: stored.tintKick !== false,

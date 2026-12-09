@@ -17,3 +17,5 @@ The publisher does not sell data or use it for advertising, unrelated purposes, 
 Contact the publisher using the Chrome Web Store support contact when available. The hosted Kick authorization implementation is under development and requires deployment and end-to-end testing before public release.
 
 Kick sign-in uses a regular browser tab. During a pending sign-in, a temporary browser request rule intercepts only the registered Kick callback in that authorization tab and returns it to an extension-owned page. The PKCE verifier, state and pending tab identifier are stored in session storage; the rule and pending data are removed when authorization completes, expires or is cancelled. The rule does not inspect general browsing traffic.
+
+The optional quick emote row saves the names, IDs, usage counts and last-use times of recognized emotes sent successfully through the extension, scoped to the selected platform and channel, in local browser storage. It does not save the associated message text or transmit this history to the publisher.

@@ -35,6 +35,8 @@ jobs:
         run: node --test cloudflare/worker.test.mjs
       - name: Test Kick normal-tab authorization
         run: node --test tests/kick-auth.test.mjs
+      - name: Test platform-specific quick emotes
+        run: node --test tests/quick-emotes.test.mjs
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail
