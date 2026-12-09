@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Native footer browser regression</title>
+<link rel="stylesheet" href="../src/composer.css">
+<style>body{margin:0}#channel-chatroom{width:370px;height:800px;display:flex;flex-direction:column}#chatroom-messages{height:550px;width:370px}#native-footer{display:flex;flex-direction:column;padding:6px}#chat-input-wrapper{display:flex;width:100%;height:40px}#quick-emotes-holder{height:28px}#editor{width:280px}#actions{height:35px}#ktw-pane{height:100px}</style>
+<div id="channel-chatroom"><div id="chatroom-messages"><div id="ktw-pane"></div></div><div id="native-footer">
+<div><div id="quick-emotes-holder" class="ktw2-native-suppressed">Quick emotes</div></div>
+<div><div><div id="chat-input-wrapper" class="ktw2-native-suppressed"><button aria-label="Chat Identity">Identity</button><div id="editor" contenteditable="true" data-testid="chat-input" role="textbox" data-lexical-editor="true">Draft</div><button aria-label="Open 7TV emotes menu">7TV</button><button aria-label="Emotes">Emotes</button></div></div>
+<div id="actions"><div><button data-testid="channel-points-button">13.6K</button><span><button data-testid="gift-shop-button">0</button></span></div><div><button aria-label="Chat Settings">Settings</button><button id="send-message-button" class="ktw2-native-suppressed">Chat</button></div></div></div>
+</div></div>
+<script>window.KTW={}</script><script src="../src/chat-dock.js"></script>
+<script>
+try{
+ const assert=(v,m)=>{if(!v)throw Error(m);},api=KTW.chatDock,root=document.getElementById('ktw-pane'),host=document.getElementById('chatroom-messages'),footer=document.getElementById('native-footer'),editor=document.getElementById('editor'),wrap=document.getElementById('chat-input-wrapper'),quick=document.getElementById('quick-emotes-holder'),points=document.querySelector('[data-testid=channel-points-button]');
+ const visible=n=>n.getBoundingClientRect().height>0&&getComputedStyle(n).display!=='none';
+ assert(visible(wrap)&&visible(quick),'stale classes must be inert without active composer');
+ api.applySuppression(root,[]);assert(!wrap.classList.contains('ktw2-native-suppressed'),'orphan marker removed');
+ let layout=api.locate(host,'kick');assert(layout?.wrapper===wrap,'detect real editor wrapper');assert(api.kickFooter(layout)===footer,'find complete native footer');
+ let hidden=api.applySuppression(root,api.suppression(layout,new Set(),true));assert(hidden.has(footer)&&!visible(footer)&&!visible(points)&&!visible(editor),'cross-platform mode hides all native footer');
+ layout=api.locate(host,'kick',layout);assert(layout?.wrapper===wrap,'hidden footer rediscovery');
+ root.hidden=true;assert(visible(footer),'hidden extension cannot suppress native');root.hidden=false;
+ api.applySuppression(root,[]);assert(visible(footer)&&visible(points)&&visible(editor)&&editor.isContentEditable&&editor.textContent==='Draft','restore editable native input and draft');
+ hidden=api.applySuppression(root,api.suppression(layout,new Set(),false));assert(visible(points)&&!visible(wrap)&&!visible(quick),'same-site reply retains points');
+ api.applySuppression(root,[]);assert(visible(wrap)&&visible(quick),'close restores native controls');
+ api.applySuppression(root,api.suppression(layout,new Set(),true));root.remove();assert(visible(footer),'removed pane cannot suppress native');
+ document.documentElement.dataset.testResult='pass';
+}catch(e){document.documentElement.dataset.testResult='fail';document.body.append(document.createTextNode(e.message));}
+</script>

@@ -7,6 +7,29 @@
  const kickWrapper='#chat-input-wrapper,.chat-input-wrapper,[data-testid="chat-input-wrapper"]';
  const kickQuick='#quick-emotes-holder,.quick-emotes-holder,[data-testid="quick-emotes-holder"],[data-testid="quick-emotes"]';
  const kickPicker='#chat-emotes-picker-panel';
+ const kickPoints='[data-testid="channel-points-button"]',kickGift='[data-testid="gift-shop-button"]',kickSettings='button[aria-label="Chat Settings"]';
+ // Match the actual native Kick footer structure, not a guessed flex class.
+ function kickFooter(layout){
+  if(layout?.platform!=='kick'||!layout.wrapper)return null;
+  const {wrapper,scope,host}=layout;
+  for(let n=wrapper.parentElement,i=0;n&&n!==scope&&i<6;n=n.parentElement,i++){
+   if(own(n)||n.contains(host)||host.contains(n)||!scope.contains(n))break;
+   if(!n.querySelector(kickQuick)||!n.querySelector(kickPoints)||!n.querySelector(kickGift)||!n.querySelector(kickSettings))continue;
+   if([...n.querySelectorAll(generic)].some(x=>!wrapper.contains(x)))continue;
+   return n;
+  }
+  return null;
+ }
+ // Suppression classes are inert without a connected, visible extension pane.
+ // Clear old markers too: an extension reload or native rerender can orphan them.
+ function applySuppression(root,nodes){
+  const next=new Set(nodes);
+  if(!next.size)delete root.dataset.ktwNativeHide;
+  for(const n of document.querySelectorAll('.ktw2-native-suppressed'))if(!next.has(n))n.classList.remove('ktw2-native-suppressed');
+  for(const n of next)if(n.isConnected&&!n.classList.contains('ktw2-native-suppressed'))n.classList.add('ktw2-native-suppressed');
+  if(next.size)root.dataset.ktwNativeHide='true';
+  return next;
+ }
  const specific={kick:'#chat-input,#message-input,[data-testid="chat-input"],[data-placeholder="Send a message" i],[placeholder="Send a message" i],[aria-label="Send a message" i]',twitch:'[data-a-target="chat-input"],[data-test-selector="chat-input"],[data-placeholder="Send a message" i],[placeholder="Send a message" i],[aria-label="Send a message" i]'};
  const generic='textarea,[contenteditable="true"],[role="textbox"]';
  const sendSelector='#send-message-button,[data-testid="send-message-button"],[data-a-target="chat-send-button"],button[aria-label="Send message" i],button[aria-label="Send a message" i],button[title="Send message" i]';
@@ -23,7 +46,7 @@
    const b=rect(scope);
    if(!room&&(b.width>h.width+100||b.height>window.innerHeight+120))break;
    const wrappers=[...scope.querySelectorAll(kickWrapper)].filter(n=>!own(n)&&!n.contains(host)&&!host.contains(n));
-   const wrapper=wrappers.find(n=>n===previous?.wrapper)||wrappers.find(n=>{const r=rect(n);return room?true:r.width>0&&r.right>=h.left&&r.left<=h.right&&r.top>=h.top;});
+   const wrapper=wrappers.find(n=>n===previous?.wrapper)||wrappers.find(n=>{const r=rect(n);return room||previous?.scope?.contains(n)&&n.closest('.ktw2-native-suppressed')?true:r.width>0&&r.right>=h.left&&r.left<=h.right&&r.top>=h.top;});
    if(!wrapper)continue;
    const input=wrapper.querySelector(specific.kick)||wrapper.querySelector(generic)||wrapper;
    // Use the verified chatroom when available, otherwise extend only along the narrow footer branch.
@@ -57,9 +80,10 @@
   }
   return {input,scope,column,host,platform};
  }
- function suppression(layout,already=new Set()){
+ function suppression(layout,already=new Set(),crossPlatform=false){
   if(!layout?.input?.isConnected)return [];
   const {input,scope,host}=layout,result=new Set();
+  if(crossPlatform){const footer=kickFooter(layout);if(footer)return [footer];}
   const add=n=>{if(n&&n!==scope&&scope.contains(n)&&!own(n)&&!n.contains(host)&&!host.contains(n)&&safe(n))result.add(n);};
   if(layout.platform==='kick'){
    const wrapper=layout.wrapper;
@@ -76,7 +100,7 @@
      }
      if(q===scope)break;
     }
-    for(const n of already)if(n.isConnected&&scope.contains(n)&&safe(n))add(n);
+    for(const n of already)if(n.isConnected&&scope.contains(n)&&safe(n)&&!n.querySelector(kickPoints))add(n);
     return [...result];
    }
   }
@@ -114,5 +138,5 @@
   for(const n of already)if(n.isConnected&&scope.contains(n)&&safe(n))add(n);
   return [...result];
  }
- KTW.chatDock={locate,suppression};
+ KTW.chatDock={locate,suppression,applySuppression,kickFooter};
 })();

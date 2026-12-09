@@ -16,7 +16,7 @@
   input.rows=2;input.maxLength=2048;input.setAttribute('aria-label','Merged chat message');search.placeholder='Search emotes';search.setAttribute('aria-label','Search emotes');picker.hidden=true;picker.append(search,grid);
   context.hidden=true;status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const send=el('button','Send');send.type='submit';const cancel=button('Cancel reply',()=>{if(busy)return;reply=null;update();});const emoteButton=button('Emotes',()=>{picker.hidden=!picker.hidden;if(!picker.hidden)loadEmotes();});const accountsButton=button('Accounts',()=>{chrome.runtime.sendMessage({type:'ktw2:open-options'}).catch(()=>{});});accountsButton.title='Open extension account settings';const refresh=button('Refresh',()=>refreshAccounts());refresh.title='Refresh account connection';
-  const composeToggle=button('Write',()=>{expanded=!expanded;if(!expanded){reply=null;picker.hidden=true;}update();if(expanded&&accounts[target])input.focus({preventScroll:true});});
+  const composeToggle=button('Write',()=>{if(busy)return;if(expanded||reply){choose(nativePlatform,true);return;}expanded=true;update();if(accounts[target])input.focus({preventScroll:true});});
   const editor=el('div',null,'ktw2-editor');
   const collapse=button('⌄',()=>setCollapsed(!collapsed));collapse.className='ktw2-collapse';collapse.setAttribute('aria-controls','ktw2-composer-body');
   const body=el('div',null,'ktw2-composer-body');body.id='ktw2-composer-body';
@@ -25,9 +25,9 @@
   const kickLabel=el('span','Kick','ktw2-native-label');kickStatus.replaceChildren(kickStatus.querySelector('.ktw-dot'),kickLabel);
   for(const [name,node] of [['kick',kickStatus],['twitch',twitchStatus]]){const b=button(title(name),()=>{const next=ui.selectDestination({platform:name,nativePlatform,busy,reply,nativeMode:pane.native});if(!next)return;choose(next.target,next.collapsed);if(!collapsed&&!editor.hidden)input.focus({preventScroll:true});});b.className='ktw2-destination';b.dataset.platform=name;b.setAttribute('aria-label','Send to '+title(name));platformButtons[name]=b;node.append(b);}
   footer.append(collapse);
-  function setCollapsed(value){if(busy)return;collapsed=Boolean(value);if(collapsed){reply=null;picker.hidden=true;emoteRevision++;loadingKey='';}else{loadedKey='';}update();if(pane.following)pane.scrollToBottom(false);}
+  function setCollapsed(value){if(busy)return;collapsed=Boolean(value);if(collapsed){reply=null;expanded=false;picker.hidden=true;emoteRevision++;loadingKey='';if(target!==nativePlatform){choose(nativePlatform,true);if(pane.following)pane.scrollToBottom(false);return;}}else{loadedKey='';}update();if(pane.following)pane.scrollToBottom(false);}
   const labels={checking:'Checking accounts…',unpaired:'Connect accounts to send across platforms.',offline:'Connect a platform account to send messages.',invalid:'Reconnect your account in Accounts.',ready:''};
-  function restoreNative(){for(const n of suppressed)n.classList.remove('ktw2-native-suppressed');suppressed.clear();}
+  function restoreNative(){suppressed=KTW.chatDock.applySuppression(root,[]);}
   function syncNative(){
    // Never append to a fixed-height native column: it can clip the footer and interfere with scrolling.
    if(!root.isConnected||pane.native||root.hidden||collapsed||editor.hidden||!accounts[target]||!channels[target]){restoreNative();nativeLayout=null;return;}
@@ -37,17 +37,16 @@
    if(!found){restoreNative();nativeLayout=null;return;}
    if(nativeLayout&&nativeLayout.scope!==found.scope)restoreNative();
    nativeLayout=found;
-   const next=new Set(KTW.chatDock.suppression(found,suppressed));
-   for(const n of suppressed)if(!next.has(n))n.classList.remove('ktw2-native-suppressed');
-   for(const n of next)if(!suppressed.has(n))n.classList.add('ktw2-native-suppressed');
-   suppressed=next;
+   const next=KTW.chatDock.suppression(found,suppressed,target!==nativePlatform);
+   suppressed=KTW.chatDock.applySuppression(root,next);
+   pane.syncViewport();
   }
   function update(){const p=target,connected=Boolean(accounts[p]),v=ui.view({collapsed,expanded,reply,connected,nativeMode:pane.native,busy});selector.value=p;selector.disabled=v.destinationLocked;for(const [name,b] of Object.entries(platformButtons)){b.disabled=v.destinationLocked;b.setAttribute('aria-pressed',String(name===p));const label='Send to '+title(name)+(channels[name]?' #'+channels[name]:' (no linked channel)');b.title=label;}footer.dataset.target=p;footer.classList.toggle('ktw2-reply-locked',Boolean(reply));cancel.disabled=busy;collapse.disabled=busy;input.disabled=busy;for(const b of quick.querySelectorAll('button'))b.disabled=busy;for(const b of grid.querySelectorAll('button'))b.disabled=busy;send.disabled=busy||Boolean(reply?.invalid)||!channels[p]||!connected||!input.value.trim();emoteButton.disabled=busy||!connected;send.textContent='Send';send.title='Send to '+title(p);input.placeholder='Message #'+(channels[p]||'unmapped')+' on '+title(p);context.replaceChildren();context.hidden=!reply;if(reply){context.append(el('span',reply.invalid?'Original message removed. Cancel reply or select another.':'Replying to @'+reply.user+' on '+title(p)+': '+reply.preview),cancel);}editor.hidden=!v.showEditor;composeToggle.hidden=!connected;composeToggle.textContent=editor.hidden?'Write':'Close';composeToggle.disabled=busy;accountsButton.textContent=connected?'Accounts':'Connect';accountsButton.title=connected?'Manage accounts':'Set up '+title(p)+' account';status.dataset.platform=p;form.dataset.platform=p;status.hidden=!status.textContent;body.hidden=!v.showBody;form.hidden=!v.showBody;form.classList.toggle('ktw2-collapsed',collapsed);collapse.textContent=collapsed?'⌃':'⌄';collapse.title=collapsed?'Expand cross-platform chat controls':'Minimize cross-platform chat controls';collapse.setAttribute('aria-label',collapse.title);collapse.setAttribute('aria-expanded',String(!collapsed));syncNative();syncQuick();}
   function note(t){status.textContent=t;status.hidden=!t;}
   function accountNote(){return accounts[target]?'Connected as '+accounts[target]:'Connect '+title(target)+' for cross-platform sending. Native chat works normally.';}
   async function refreshAccounts(){if(disposed||!root.isConnected)return;const r=++accountRevision;try{const a=await call('status');if(r!==accountRevision||!root.isConnected||disposed)return;accounts=a.accounts||{};const nextAccountKey=accounts[target]||'';if(nextAccountKey!==accountKey){accountKey=nextAccountKey;loadedKey='';loadingKey='';emoteRevision++;}bridgeState=a.bridgeState||'ready';if(!busy)note(accountNote());}catch(e){if(r!==accountRevision||disposed)return;accounts={};bridgeState='offline';if(!busy)note('Open Accounts to connect for sending.');}update();}
   function choose(p,nextCollapsed=collapsed){if(busy||!['kick','twitch'].includes(p))return;collapsed=nextCollapsed;drafts[target]=input.value;target=p;input.value=drafts[p];reply=null;selectedKick.clear();expanded=p!==nativePlatform;picker.hidden=true;search.value='';emoteRevision++;resetEmotes();accountKey=accounts[target]||'';note(accountNote());update();}
-  selector.addEventListener('change',e=>{if(e.isTrusted)choose(selector.value);});
+  selector.addEventListener('change',e=>{if(e.isTrusted&&!reply)choose(selector.value,selector.value===nativePlatform);});
   input.addEventListener('input',()=>{drafts[target]=input.value;send.disabled=busy||Boolean(reply?.invalid)||!accounts[target]||!input.value.trim()||!channels[target];});
   input.addEventListener('keydown',e=>{if(e.isTrusted&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendMessage();}});
   function insert(text){const start=input.selectionStart,end=input.selectionEnd;const before=input.value.slice(0,start),after=input.value.slice(end);const left=before&&!/\s$/.test(before)?' ':'';const right=after&&!/^\s/.test(after)?' ':' ';input.setRangeText(left+text+right,start,end,'end');drafts[target]=input.value;update();input.focus({preventScroll:true});}
@@ -106,7 +105,7 @@
     mounted(){if(disposed)return;refreshAccounts();if(!accountTimer){accountTimer=setInterval(onFocus,30000);window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',onFocus);}},
     detached(){accountRevision++;emoteRevision++;loadingKey='';loadedKey='';restoreNative();nativeLayout=null;clearInterval(accountTimer);accountTimer=null;window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onFocus);},
     dispose(){disposed=true;revision++;emoteRevision++;this.detached();},
-    nativeChanged(){update();},
+    nativeChanged(){if(pane.native&&!busy)choose(nativePlatform,true);else update();},
     syncNative
   };
   update();return root;

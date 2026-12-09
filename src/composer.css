@@ -21,7 +21,7 @@
 #ktw-pane .ktw-row:hover .ktw2-reply-button,#ktw-pane .ktw2-reply-button:focus-visible{opacity:1;pointer-events:auto}
 #ktw-pane .ktw2-emotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;max-height:110px;overflow:auto;margin-top:4px}
 #ktw-pane .ktw2-emotes button{padding:2px;min-height:32px}#ktw-pane .ktw2-emotes img{max-width:100%;height:28px;object-fit:contain}
-.ktw2-native-suppressed{display:none!important}
+/* Native suppression is gated by the live merged pane below. */
 
 /* Minimize only the extension's controls, leaving native chat intact. */
 #ktw-pane .ktw2-composer-body{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -68,5 +68,7 @@
 #ktw-pane.ktw-native .ktw2-destination,#ktw-pane.ktw-native .ktw-bar>.ktw2-collapse{display:none}
 #ktw-pane .ktw2-context{align-items:flex-start}#ktw-pane .ktw2-context>span{min-width:0;flex:1;overflow-wrap:anywhere}#ktw-pane .ktw2-context>button{flex:none}
 
-/* Keep native Kick wrappers fully collapsed even if native/7TV utilities set display. */
-html body .ktw2-native-suppressed,html body #chat-input-wrapper.ktw2-native-suppressed,html body #quick-emotes-holder.ktw2-native-suppressed,html body #send-message-button.ktw2-native-suppressed,html body #chat-emotes-picker-panel.ktw2-native-suppressed{display:none!important}
+
+/* Stale markers are harmless if the composer is closed, disconnected, or removed. */
+html:has(#ktw-pane[data-ktw-native-hide="true"]:not([hidden]):not(.ktw-native)) body .ktw2-native-suppressed{display:none!important}
+html:has(#ktw-pane[data-ktw-native-hide="true"]:not([hidden]):not(.ktw-native)) body #chat-input-wrapper.ktw2-native-suppressed,html:has(#ktw-pane[data-ktw-native-hide="true"]:not([hidden]):not(.ktw-native)) body #quick-emotes-holder.ktw2-native-suppressed,html:has(#ktw-pane[data-ktw-native-hide="true"]:not([hidden]):not(.ktw-native)) body #send-message-button.ktw2-native-suppressed{display:none!important}
