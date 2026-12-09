@@ -14,7 +14,7 @@ async function smallJson(req){
 }
 export default {async fetch(req,env){
  const u=new URL(req.url);
- if(req.method==='GET'&&u.pathname==='/health'&&!u.search)return json({ok:true,service:'chat-plus-kick-oauth',configured:env.KICK_CLIENT_ID===CLIENT_ID&&Boolean(env.KICK_CLIENT_SECRET)});
+ if(req.method==='GET'&&['/','/health','/health/'].includes(u.pathname))return json({ok:true,service:'chat-plus-kick-oauth',configured:env.KICK_CLIENT_ID===CLIENT_ID&&Boolean(env.KICK_CLIENT_SECRET)});
  const cors=req.headers.get('Origin')===ORIGIN;
  if(!cors)return json({error:'Origin not permitted'},403);
  if(u.search||u.pathname!=='/token')return json({error:'Not found'},404,true);
