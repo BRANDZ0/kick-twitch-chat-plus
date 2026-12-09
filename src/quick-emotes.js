@@ -14,7 +14,7 @@
  function scope(p,channel){return 'ktwQuickEmotes:'+p+':'+String(channel||'').toLowerCase().slice(0,80);}
  function sendIntent({platform,channel,draft,reply,emote,entries,selectedKick}){
   if(!['kick','twitch'].includes(platform)||typeof channel!=='string'||!channel)return {ok:false,error:'No chat destination.'};
-  if(reply&&(reply.platform!==platform||reply.channel!==channel||typeof reply.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reply.id)))return {ok:false,error:'Reply destination changed. Select the message again.'};
+  if(reply&&(reply.invalid||reply.platform!==platform||reply.channel!==channel||typeof reply.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reply.id)))return {ok:false,error:'Reply destination changed. Select the message again.'};
   const validEntries=(Array.isArray(entries)?entries:[]).filter(e=>forPlatform(e,platform));
   if(emote&&(!forPlatform(emote,platform)||!validEntries.some(e=>key(e)===key(emote))))return {ok:false,error:'That emote is no longer available in this chat.'};
   const text=emote?emote.name:String(draft||'').trim();

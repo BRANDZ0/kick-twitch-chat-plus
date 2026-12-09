@@ -623,3 +623,11 @@
 #ktw-pane .ktw-event-label{display:inline-block;border-radius:3px;padding:1px 4px;margin-right:5px;background:#34353d;color:#ddd;font-size:10px;font-weight:700;line-height:1.4}
 #ktw-pane .ktw-system[data-src=kick] .ktw-event-label{color:#a4f98b}#ktw-pane .ktw-system[data-src=twitch] .ktw-event-label{color:#d2b9ff}
 #ktw-pane .ktw-event-detail{font-size:12px;color:var(--ktw-fg);overflow-wrap:anywhere}
+
+/* Local chat insights stay inside merged pane; native site controls remain untouched. */
+#ktw-pane .ktw-active-count{display:inline-flex;align-items:center;gap:5px;flex:none;border:0;background:transparent;font:inherit;font-size:10px;font-weight:650;cursor:pointer;padding:2px 3px;white-space:nowrap}#ktw-pane .ktw-active-kick{color:#8de96c}#ktw-pane .ktw-active-twitch{color:#c5a8ff}
+#ktw-pane.ktw-native .ktw-active-count{display:none}#ktw-pane .ktw-usercard[hidden]{display:none!important}
+#ktw-pane .ktw-usercard{position:absolute;z-index:30;top:34px;right:5px;left:5px;max-height:calc(100% - 44px);overflow:auto;background:#181a21;color:#e9e9ed;border:1px solid #444650;border-radius:8px;box-shadow:0 6px 20px #0008;padding:10px;font-size:12px;display:flex;flex-direction:column;gap:7px;text-align:left;min-width:0}
+#ktw-pane .ktw-usercard-head,#ktw-pane .ktw-usercard-meta,#ktw-pane .ktw-insight-countline{display:flex;justify-content:space-between;align-items:center;gap:5px;overflow-wrap:anywhere}#ktw-pane .ktw-usercard-head strong{font-size:15px}#ktw-pane .ktw-usercard-meta,#ktw-pane .ktw-insight-note{color:#a9abb8;font-size:11px}#ktw-pane .ktw-insight-profile{color:#c5a8ff;white-space:nowrap}
+#ktw-pane .ktw-usercard-logs{min-height:0;overflow:auto;max-height:300px}#ktw-pane .ktw-usercard-log{padding:5px 0;border-top:1px solid #30323b;overflow-wrap:anywhere}#ktw-pane .ktw-insight-time{color:#9a9dac;font-size:10px;margin-right:6px}#ktw-pane .ktw-deleted-tag{color:#c19a9a;margin-right:5px}#ktw-pane .ktw-revealed{color:#d8b9b9;font-size:12px;padding:4px 3px;overflow-wrap:anywhere;white-space:pre-wrap}
+#ktw-pane .ktw-insight-button{appearance:none;border:1px solid #444650;border-radius:4px;background:#252730;color:#ddd;padding:2px 6px;font:inherit;font-size:10px;cursor:pointer;margin-left:4px}#ktw-pane .ktw-insight-button:hover{background:#393b45}

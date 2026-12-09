@@ -39,6 +39,8 @@ jobs:
         run: node --test tests/quick-emotes.test.mjs
       - name: Test chat moderation and event normalization
         run: node --test tests/chat-events.test.mjs
+      - name: Test local chat insights
+        run: node --test tests/chat-insights.test.mjs
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail

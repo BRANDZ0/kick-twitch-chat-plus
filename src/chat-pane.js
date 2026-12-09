@@ -325,6 +325,7 @@
 
     appendMessage(msg, settings) {
       if (this.events.blocks(msg) || (msg.id && !this.remember(this.key(msg)))) return;
+      this.history.add(msg);
       const row = KTW.buildMessageRow(msg, settings);
       row.__ktwMsg = msg;
       this.list.appendChild(row);
@@ -344,6 +345,7 @@
       const fragment = document.createDocumentFragment();
       for (const msg of messages) {
         if (this.events.blocks(msg) || (msg.id && !this.remember(this.key(msg)))) continue;
+        this.history.add(msg);
         const row = KTW.buildMessageRow(msg, settings);
         row.__ktwMsg = msg;
         fragment.appendChild(row);
@@ -360,6 +362,7 @@
       let added = 0;
       for (const msg of messages) {
         if (this.events.blocks(msg) || (msg.id && !this.remember(this.key(msg)))) continue;
+        this.history.add(msg);
         const row = KTW.buildMessageRow(msg, settings);
         row.__ktwMsg = msg;
         let before = null;
@@ -383,17 +386,20 @@
     handleEvent(entry,feed) {
       if(!entry||!['kick','twitch'].includes(entry.src)||!this.events.accept(entry,feed))return;
       this.events.apply(entry);
+      this.history.moderate(entry);
       if(entry.kind==='delete'){
         const row=this.list.querySelector('.ktw-row[data-src="'+entry.src+'"][data-msg-id="'+CSS.escape(String(entry.messageId))+'"]');
-        // Respect moderation: remove original text; show a neutral placeholder only if the row was present.
-        if(row){const placeholder=KTW.buildSystemRow({...entry,text:'Message deleted'});row.replaceWith(placeholder);}
+        // Only reveal individual messages already received in this pane; never fetch deleted text.
+        if(row)row.replaceWith(this.deletedPlaceholder(entry));
+        this.refreshInsights();
         this.root.__ktw2?.invalidateReply(entry);
         return;
       }
       if(entry.kind==='clear')this.clearSource(entry.src);
-      if(entry.kind==='ban'||entry.kind==='timeout')this.removeUser(entry.src,entry.user,entry.userId);
+      if(entry.kind==='ban'||entry.kind==='timeout'){this.removeUser(entry.src,entry.user,entry.userId);for(const row of this.list.querySelectorAll('.ktw-row[data-src="'+entry.src+'"][data-deleted-id]'))if(!this.history.get(entry.src,row.dataset.deletedId))row.replaceWith(KTW.buildSystemRow({src:entry.src,kind:'delete',text:'Message deleted'}));}
       if(['clear','ban','timeout'].includes(entry.kind))this.root.__ktw2?.invalidateReply(entry);
       if(entry.text)this.system(entry);
+      this.refreshInsights();
     }
 
     system(entry) {
