@@ -1,0 +1,21 @@
+{
+  "name": "kick-twitch-chat-auth",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "observability": {
+    "enabled": false
+  },
+  "ratelimits": [
+    {
+      "name": "AUTH_LIMIT",
+      "namespace_id": "782941",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ]
+}
