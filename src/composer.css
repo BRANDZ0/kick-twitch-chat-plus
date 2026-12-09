@@ -22,3 +22,15 @@
 #ktw-pane .ktw2-emotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;max-height:110px;overflow:auto;margin-top:4px}
 #ktw-pane .ktw2-emotes button{padding:2px;min-height:32px}#ktw-pane .ktw2-emotes img{max-width:100%;height:28px;object-fit:contain}
 .ktw2-native-suppressed{display:none!important}
+
+/* Minimize only the extension's controls, leaving native chat intact. */
+#ktw-pane .ktw2-composer-body{display:flex;flex-direction:column;gap:5px;min-width:0}
+#ktw-pane .ktw2-tools{flex-wrap:nowrap;gap:4px;min-width:0}
+#ktw-pane .ktw2-tools>select{min-width:0;max-width:88px}
+#ktw-pane .ktw2-tools>.ktw2-collapse{margin-left:auto;flex:0 0 24px;padding:1px 3px;font-size:17px;line-height:1.2;border-color:transparent;background:transparent;color:#a9aebc}
+#ktw-pane .ktw2-tools>.ktw2-collapse:hover{background:#2a2d35;color:white}
+#ktw-pane .ktw2-collapsed-label{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#a9aebc}
+#ktw-pane .ktw2-collapsed{padding:2px 7px;gap:0;overflow:hidden}
+#ktw-pane .ktw2-collapsed .ktw2-tools>:not(.ktw2-collapse):not(.ktw2-collapsed-label){display:none!important}
+#ktw-pane .ktw2-collapsed .ktw2-collapsed-label{display:block}
+#ktw-pane .ktw2-collapsed .ktw2-composer-body{display:none!important}

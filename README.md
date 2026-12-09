@@ -6,7 +6,7 @@
 
 **Read, send and reply across Kick and Twitch without leaving your current stream.**
 
-![Version](https://img.shields.io/badge/version-1.4.1-9147ff)
+![Version](https://img.shields.io/badge/version-1.4.2-9147ff)
 ![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-53fc18)
 ![Status](https://img.shields.io/badge/status-private%20prototype-64748b)
 
@@ -155,3 +155,7 @@ The inherited Kick read transport uses unofficial endpoints; either platform may
 Based on [abilliontokens/kick-twitch-chat](https://github.com/abilliontokens/kick-twitch-chat), upstream 1.2.0. The original documentation is retained in [docs/upstream-readme.md](docs/upstream-readme.md). The upstream repository did not declare a license when inspected. Keep this copy private and obtain permission before distribution. No changes were made to the upstream repository.
 
 API references: [Twitch chat](https://dev.twitch.tv/docs/api/reference/chat/#send-chat-message) · [Twitch OAuth](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/) · [Kick chat](https://docs.kick.com/apis/chat) · [Kick OAuth](https://docs.kick.com/getting-started/generating-tokens-oauth2-flow).
+
+## Version 1.4.2
+
+The cross-platform controls can be minimized with the arrow at their right edge. The preference is remembered separately for Kick and Twitch. Selecting a reply expands the controls. Twitch uses authorization code + PKCE and refreshes access tokens within the browser session. The publisher still needs to register its own public Twitch application; Kick still requires a configured companion or a future hosted token exchange.
