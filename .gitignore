@@ -15,3 +15,8 @@ hdr*.txt
 tools/raw-*.png
 tools/screenshot-*.html
 tools/.chrome-*
+
+# Local credentials
+bridge/config.local.json
+.env
+.env.*
