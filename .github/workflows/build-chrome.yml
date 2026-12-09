@@ -72,3 +72,105 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    name: Submit tested update to Chrome Web Store
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.CWS_AUTO_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: chrome-web-store-release
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CWS_ITEM: publishers/1346b429-2cd2-409e-be4c-20f2b7c2d56f/items/anhfaolnigjnmabfkjejpeppicjpobkp
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: chrome-extension-test-package
+          path: dist
+      - name: Skip superseded main-branch builds
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Superseded build; no store changes."
+          fi
+      - uses: google-github-actions/auth@v3
+        if: steps.head.outputs.current == 'true'
+        id: auth
+        with:
+          workload_identity_provider: projects/942197438661/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: chrome-extension-publisher@kick-twitch-chat-plus.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          access_token_lifetime: 600s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Upload newer version and submit for normal review
+        if: steps.head.outputs.current == 'true'
+        env:
+          CWS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(dist/*.zip)
+          [[ ${#files[@]} -eq 1 ]] || { echo "Expected one tested ZIP"; exit 1; }
+          zip="${files[0]}"
+          version=$(unzip -p "$zip" manifest.json | jq -er '.version')
+          base=https://chromewebstore.googleapis.com
+          status() {
+            curl --silent --show-error --fail-with-body --max-time 30 -H "Authorization: Bearer $CWS_TOKEN" "$base/v2/$CWS_ITEM:fetchStatus"
+          }
+          status > status.json
+          jq -e '.publishedItemRevisionStatus.distributionChannels | length > 0' status.json >/dev/null || { echo "First publication must be completed in the developer dashboard."; exit 1; }
+          jq -e '(.takenDown != true) and (.warned != true)' status.json >/dev/null || { echo "Store warning/takedown requires manual review."; exit 1; }
+          if jq -e '.submittedItemRevisionStatus != null' status.json >/dev/null; then
+            echo "Existing submission requires review or resolution before another upload."
+            exit 1
+          fi
+          if [[ "$(jq -r '.lastAsyncUploadState // ""' status.json)" == IN_PROGRESS ]]; then
+            echo "An existing upload is still processing."; exit 1
+          fi
+          python3 - "$version" <<'PY'
+          import json, sys
+          def ver(s):
+              parts = s.split('.')
+              if not 1 <= len(parts) <= 4 or not all(p.isdigit() and 0 <= int(p) <= 65535 for p in parts):
+                  raise ValueError("Invalid Chrome version")
+              return tuple(map(int, parts)) + (0,) * (4 - len(parts))
+          status = json.load(open('status.json'))
+          versions = [x['crxVersion'] for x in status['publishedItemRevisionStatus']['distributionChannels']]
+          if ver(sys.argv[1]) <= max(map(ver, versions)):
+              raise SystemExit("Manifest version must exceed the currently published version; no upload attempted.")
+          PY
+          curl --silent --show-error --fail-with-body --max-time 90 \
+            -H "Authorization: Bearer $CWS_TOKEN" \
+            -X POST -T "$zip" "$base/upload/v2/$CWS_ITEM:upload" > upload.json
+          state=$(jq -er '.uploadState' upload.json)
+          if [[ "$state" == SUCCEEDED ]]; then
+            [[ "$(jq -er '.crxVersion' upload.json)" == "$version" ]]
+          elif [[ "$state" == IN_PROGRESS ]]; then
+            for i in {1..30}; do
+              sleep 5
+              status > status.json
+              state=$(jq -r '.lastAsyncUploadState // "IN_PROGRESS"' status.json)
+              [[ "$state" == IN_PROGRESS || "$state" == NOT_FOUND ]] || break
+            done
+          fi
+          [[ "$state" == SUCCEEDED ]] || { echo "Upload not confirmed successful ($state); inspect dashboard."; exit 1; }
+          curl --silent --show-error --fail-with-body --max-time 60 \
+            -H "Authorization: Bearer $CWS_TOKEN" -H "Content-Type: application/json" \
+            -X POST -d '{"publishType":"DEFAULT_PUBLISH"}' "$base/v2/$CWS_ITEM:publish" > publish.json
+          jq '{itemId,state,warningInfo}' publish.json
+          echo "Version $version submitted. Chrome distributes it after Google approval."
