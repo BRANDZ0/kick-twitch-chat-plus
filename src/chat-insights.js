@@ -7,7 +7,7 @@
  const matches=(a,b)=>a?.id&&b?.id?String(a.id)===String(b.id):aliases(a).some(v=>aliases(b).includes(v));
  const safeUser=u=>({id:u?.id?String(u.id).slice(0,100):null,name:String(u?.name||'').slice(0,100),login:String(u?.login||'').slice(0,100),slug:String(u?.slug||'').slice(0,100)});
  class ChatHistory {
-  constructor({limit=2500,activeLimit=20000,windowMs=300000}={}){this.limit=limit;this.activeLimit=activeLimit;this.windowMs=windowMs;this.rows=new Map();this.activity={kick:new Map(),twitch:new Map()};}
+  constructor({limit=2500,activeLimit=20000,windowMs=300000}={}){this.limit=limit;this.activeLimit=activeLimit;this.windowMs=windowMs;this.rows=new Map();this.activity={kick:new Map(),twitch:new Map()};this.nextPruneAt=0;}
   add(m,now=Date.now()){
    if(!platform(m.src)||!m.id||!identity(m.user))return;
    const key=m.src+':'+m.id;if(this.rows.has(key))return;
@@ -18,10 +18,10 @@
    const map=this.activity[m.src],k=identity(m.user),alias='name:'+userName(m.user);
    if(k.startsWith('id:')&&map.has(alias))map.delete(alias);
    const existing=map.get(k);if(!existing||existing.ts<ts){map.delete(k);map.set(k,{ts,user:row.user});}
-   this.prune(now);
+   if(now>=this.nextPruneAt)this.prune(now);
    while(map.size>this.activeLimit)map.delete(map.keys().next().value);
   }
-  prune(now=Date.now()){for(const p of ['kick','twitch'])for(const [k,v] of this.activity[p])if(v.ts<now-this.windowMs)this.activity[p].delete(k);}
+  prune(now=Date.now()){this.nextPruneAt=now+5000;for(const p of ['kick','twitch'])for(const [k,v] of this.activity[p])if(v.ts<now-this.windowMs)this.activity[p].delete(k);}
   counts(now=Date.now()){this.prune(now);return {kick:this.activity.kick.size,twitch:this.activity.twitch.size};}
   get(src,id){return this.rows.get(src+':'+id)||null;}
   logs(src,user){return [...this.rows.values()].filter(r=>r.src===src&&matches(r.user,user)).sort((a,b)=>b.ts-a.ts).slice(0,100);}

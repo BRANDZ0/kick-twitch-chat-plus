@@ -1,3 +1,12 @@
+## 1.5.17 — Chat performance (test build)
+
+- Batch live rows at 150ms; retain local history immediately and preserve moderation ordering.
+- Bound pending rows and visible rows; avoid layout measurements while following live, coalesce image-load scrolling, and cancel queued work on teardown.
+- Stop full native layout scans on every page mutation; recover detached mounts immediately and check healthy mounts every 1.5 seconds.
+- Prune active chatter history at most every five seconds on message arrival; explicit count reads remain accurate.
+- Decode chat images asynchronously and avoid redundant connection status writes.
+- No video player or buffering overlay manipulation. Live playback validation remains required.
+
 # Development history
 
 ## Version 1.4.2

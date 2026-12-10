@@ -346,7 +346,8 @@
 
   function startObservers() {
     observer = new MutationObserver((records) => {
-      if (records.some(r => !r.target.closest?.("#ktw-pane,.ktw2-dock"))) queueMount();
+      // A healthy mount is checked on a slow watchdog; native chat/video DOM churn must not trigger full-page scans each frame.
+      if (location.pathname !== lastPath || (pane && (!pane.mounted || !pane.host?.isConnected))) queueMount();
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
     setInterval(() => {
@@ -355,7 +356,7 @@
         return;
       }
       ensureMounted();
-    }, 700);
+    }, 1500);
   }
 
   function applyLiveSettings() {

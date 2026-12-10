@@ -91,6 +91,7 @@
     if (known && known.url) {
       const img = document.createElement("img");
       img.className = "ktw-badge-img";
+      img.decoding = "async";
       img.src = known.url;
       img.alt = known.title || badge.set;
       img.title = known.title || badge.set;
@@ -119,6 +120,7 @@
       seen.add(name);if(type)seen.add(type);
       const img = document.createElement("img");
       img.className = "ktw-badge-img";
+      img.decoding = "async";
       try{const u=new URL(badge.image_url);if(u.protocol!=='https:')continue;img.src=u.href;}catch{continue;}
       if(name==='verified'||type==='verified')img.addEventListener('error',()=>img.replaceWith(verifiedBadge()),{once:true});
       const level = badge.metadata && badge.metadata.level ? ` ${badge.metadata.level}` : "";
@@ -153,6 +155,7 @@
   function emoteImage(url, name) {
     const img = document.createElement("img");
     img.className = "ktw-emote";
+      img.decoding = "async";
     img.src = url;
     img.alt = name;
     img.title = name;

@@ -17,7 +17,11 @@
       this.events = new KTW.chatEvents.EventMemory();
       this.seenQueue = [];
       this.maxRows = 350;
-      this.hardMaxRows = 800;
+      this.hardMaxRows = 500;
+      this.pendingRows = [];
+      this.batchTimer = null;
+      this.scrollFrame = null;
+      this.disposed = false;
       this.badgeMap = {};
       this.root = this.build();
     }
@@ -183,10 +187,13 @@
         });
         this.resizeObserver.observe(host);
         this.resizeObserver.observe(this.list);
-        this.viewportListener = () => this.syncViewport();
+        this.viewportListener = (event) => {
+          if (event.type === "scroll" && event.target !== document && event.target !== window && !event.target?.contains?.(this.host)) return;
+          this.syncViewport();
+        };
         window.addEventListener("resize", this.viewportListener);
         window.addEventListener("scroll", this.viewportListener, true);
-        this.list.addEventListener("load", this._imageLoad = () => { if (this.following) this.scrollToBottom(false); }, true);
+        this.list.addEventListener("load", this._imageLoad = () => { if (this.following) this.scheduleScroll(); }, true);
         requestAnimationFrame(() => { if (this.following && this.root.isConnected) this.scrollToBottom(false); });
       }
       this.syncViewport();
@@ -219,6 +226,8 @@
       if (this._imageLoad) this.list.removeEventListener("load",this._imageLoad,true);
       this.viewportListener = null;
       this.viewportKey = null;
+      if (this.scrollFrame !== null) cancelAnimationFrame(this.scrollFrame);
+      this.scrollFrame = null;
       this.root.__ktw2?.detached();
       this.root.remove();
       if (this.host && this.hostPosition !== null && this.hostPosition !== undefined && this.host.style.position === "relative") this.host.style.position = this.hostPosition;
@@ -227,6 +236,8 @@
     }
 
     unmount() {
+      this.disposed = true;
+      this.cancelPending();
       this.detach();
       this.root.__ktw2?.dispose();
       if (this._docClick) document.removeEventListener("click", this._docClick);
@@ -253,8 +264,9 @@
     setStatus(who, state, detail) {
       const node = this.root.querySelector(`.ktw-status[data-who="${who}"]`);
       if (!node) return;
-      node.dataset.state = state;
-      node.title = detail ? `${who}: ${state} — ${detail}` : `${who}: ${state}`;
+      const title = detail ? `${who}: ${state} — ${detail}` : `${who}: ${state}`;
+      if (node.dataset.state !== state) node.dataset.state = state;
+      if (node.title !== title) node.title = title;
     }
 
     setNativeMode(native) {
@@ -306,6 +318,14 @@
       this.jump.hidden = this.following;
     }
 
+    scheduleScroll() {
+      if (this.scrollFrame !== null || this.disposed) return;
+      this.scrollFrame = requestAnimationFrame(() => {
+        this.scrollFrame = null;
+        if (this.following && this.root.isConnected) this.scrollToBottom(false);
+      });
+    }
+
     scrollToBottom(smooth) {
       const list = this.list;
       this.following = true;
@@ -329,23 +349,42 @@
       return true;
     }
 
-    appendMessage(msg, settings) {
-      if (this.events.blocks(msg) || (msg.id && !this.remember(this.key(msg)))) return;
-      this.history.add(msg);
-      const row = KTW.buildMessageRow(msg, settings);
-      row.__ktwMsg = msg;
-      this.list.appendChild(row);
-      this.trim();
+    cancelPending() {
+      if (this.batchTimer !== null) clearTimeout(this.batchTimer);
+      this.batchTimer = null;
+      this.pendingRows.length = 0;
     }
 
-    add(msg, settings) {
+    flushPending() {
+      if (this.batchTimer !== null) clearTimeout(this.batchTimer);
+      this.batchTimer = null;
+      if (!this.pendingRows.length || this.disposed) return;
+      const batch = this.pendingRows.splice(0);
       const stick = this.following;
-      this.appendMessage(msg, settings);
+      const fragment = document.createDocumentFragment();
+      for (const {msg, settings} of batch) {
+        if (this.events.blocks(msg)) continue;
+        const row = KTW.buildMessageRow(msg, settings);
+        row.__ktwMsg = msg;
+        fragment.appendChild(row);
+      }
+      this.list.appendChild(fragment);
+      this.trim();
       if (stick) this.scrollToBottom(false);
       else this.updateScrollState();
     }
 
+    add(msg, settings) {
+      if (this.disposed || this.events.blocks(msg) || (msg.id && !this.remember(this.key(msg)))) return;
+      // Record messages immediately, but render at most once per 150ms.
+      this.history.add(msg);
+      this.pendingRows.push({msg, settings});
+      if (this.pendingRows.length > this.maxRows) this.pendingRows.splice(0, this.pendingRows.length - this.maxRows);
+      if (this.batchTimer === null) this.batchTimer = setTimeout(() => this.flushPending(), 150);
+    }
+
     addMany(messages, settings) {
+      this.flushPending();
       if (!messages.length) return;
       const stick = this.following;
       const fragment = document.createDocumentFragment();
@@ -363,6 +402,7 @@
     }
 
     addBackfill(messages, settings) {
+      this.flushPending();
       if (!messages.length) return;
       const stick = this.following;
       let added = 0;
@@ -390,6 +430,7 @@
     }
 
     handleEvent(entry,feed) {
+      this.flushPending();
       if(!entry||!['kick','twitch'].includes(entry.src))return;
       const accepted=this.events.accept(entry,feed);
       this.recordModeration?.(entry,feed,accepted);
@@ -412,6 +453,7 @@
     }
 
     system(entry) {
+      this.flushPending();
       const stick = this.following;
       this.list.appendChild(KTW.buildSystemRow(entry));
       this.trim();
@@ -419,6 +461,7 @@
     }
 
     clearSource(src) {
+      this.flushPending();
       for (const row of this.list.querySelectorAll(`.ktw-row[data-src="${src}"]`)) {
         row.remove();
       }
@@ -426,6 +469,7 @@
     }
 
     removeMessage(src, id) {
+      this.flushPending();
       if (!id) return;
       const row = this.list.querySelector(
         `.ktw-row[data-src="${src}"][data-msg-id="${CSS.escape(String(id))}"]`,
@@ -434,6 +478,7 @@
     }
 
     removeUser(src, user, userId) {
+      this.flushPending();
       if (!user&&!userId) return;
       const wanted = String(user||'').toLowerCase();
       for (const row of this.list.querySelectorAll(`.ktw-row[data-src="${src}"]`)) {
@@ -462,6 +507,7 @@
     }
 
     reset() {
+      this.cancelPending();
       this.following = true;
       this.list.textContent = "";
       this.seen.clear();
@@ -472,20 +518,15 @@
 
     trim() {
       const count = this.list.childElementCount;
-      if (count <= this.hardMaxRows) {
-        if (count <= this.maxRows) return;
-        if (!this.isNearBottom()) return;
-      }
+      if (count <= this.maxRows || (!this.following && count <= this.hardMaxRows)) return;
       const removeCount = count - this.maxRows;
       const stick = this.following;
-      let removedHeight = 0;
-      for (let i = 0; i < removeCount; i += 1) {
-        const first = this.list.firstElementChild;
-        if (!first) break;
-        removedHeight += first.getBoundingClientRect().height;
-        first.remove();
-      }
-      if (!stick) this.list.scrollTop = Math.max(0, this.list.scrollTop - removedHeight);
+      const remove = Array.from(this.list.children).slice(0, removeCount);
+      // Read geometry before DOM writes, and skip measurements while following live.
+      const before = stick ? 0 : this.list.scrollTop;
+      const removedHeight = stick ? 0 : remove.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0);
+      for (const row of remove) row.remove();
+      if (!stick) this.list.scrollTop = Math.max(0, before - removedHeight);
     }
   }
 

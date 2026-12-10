@@ -7,7 +7,7 @@
 **One live chat for Kick and Twitch. Read, send and reply without leaving the stream.**
 
 [![Chrome build](https://github.com/BRANDZ0/kick-twitch-chat-plus/actions/workflows/build-chrome.yml/badge.svg)](https://github.com/BRANDZ0/kick-twitch-chat-plus/actions/workflows/build-chrome.yml)
-![Version 1.5.16](https://img.shields.io/badge/version-1.5.16-8d72e8)
+![Version 1.5.17](https://img.shields.io/badge/version-1.5.17-8d72e8)
 ![Manifest V3](https://img.shields.io/badge/Chrome-MV3-81e65e)
 
 [Features](#features) · [Getting started](#getting-started) · [Privacy](PRIVACY.md) · [Report a problem](https://github.com/BRANDZ0/kick-twitch-chat-plus/issues)

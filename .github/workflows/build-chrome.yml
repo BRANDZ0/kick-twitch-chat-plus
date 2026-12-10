@@ -2,7 +2,7 @@ name: Build Chrome extension (test package)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'performance/v1.5.17']
     paths:
       - 'manifest.json'
       - 'src/**'
@@ -39,6 +39,8 @@ jobs:
         run: node --test tests/quick-emotes.test.mjs
       - name: Test chat moderation and event normalization
         run: node --test tests/chat-events.test.mjs
+      - name: Test high-volume chat performance
+        run: node --test tests/chat-performance.test.mjs
       - name: Test local chat insights
         run: node --test tests/chat-insights.test.mjs
       - name: Test native chat dock and reward preservation
